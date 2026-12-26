@@ -1,0 +1,695 @@
+{
+    "version": "1.1.0",
+    "patches": [
+        {
+            "name": "Disable AppsFlyer",
+            "description": "Skips AppsFlyer startup, initialization, event logging and the install referrer receiver.",
+            "default": true,
+            "category": null,
+            "dependencies": [],
+            "compatiblePackages": [
+                {
+                    "packageName": "ru.yandex.music",
+                    "name": "Yandex Music",
+                    "description": null,
+                    "apkFileType": "APKM",
+                    "appIconColor": "#FFCC00",
+                    "signatures": [
+                        "aca405ded8b25cb2e8c6da69425d2b4307d087c1276fc06ad5942731ccc51dba"
+                    ],
+                    "targets": [
+                        {
+                            "version": "2026.12.2 #177gpr",
+                            "versionCodes": {
+                                "ARM64_V8A": 24026621,
+                                "ARMEABI_V7A": 24026621,
+                                "X86_64": 24026621,
+                                "X86": 24026621
+                            },
+                            "isExperimental": false,
+                            "minSdk": 29,
+                            "description": "APKMirror · APKM · arm64 480–640 dpi (Android 10+) / universal 120–480 dpi (Android 12L+)"
+                        },
+                        {
+                            "version": "2026.11.2 #172gpr",
+                            "versionCodes": {
+                                "ARM64_V8A": 24026571,
+                                "ARMEABI_V7A": 24026571,
+                                "X86_64": 24026571,
+                                "X86": 24026571
+                            },
+                            "isExperimental": false,
+                            "minSdk": 24,
+                            "description": "APKS · Android 7+"
+                        }
+                    ]
+                }
+            ],
+            "options": []
+        },
+        {
+            "name": "Disable Music telemetry and Crashlytics uploads",
+            "description": "Skips technical metric exports and keeps Firebase Crashlytics automatic collection off.",
+            "default": true,
+            "category": null,
+            "dependencies": [],
+            "compatiblePackages": [
+                {
+                    "packageName": "ru.yandex.music",
+                    "name": "Yandex Music",
+                    "description": null,
+                    "apkFileType": "APKM",
+                    "appIconColor": "#FFCC00",
+                    "signatures": [
+                        "aca405ded8b25cb2e8c6da69425d2b4307d087c1276fc06ad5942731ccc51dba"
+                    ],
+                    "targets": [
+                        {
+                            "version": "2026.12.2 #177gpr",
+                            "versionCodes": {
+                                "ARM64_V8A": 24026621,
+                                "ARMEABI_V7A": 24026621,
+                                "X86_64": 24026621,
+                                "X86": 24026621
+                            },
+                            "isExperimental": false,
+                            "minSdk": 29,
+                            "description": "APKMirror · APKM · arm64 480–640 dpi (Android 10+) / universal 120–480 dpi (Android 12L+)"
+                        },
+                        {
+                            "version": "2026.11.2 #172gpr",
+                            "versionCodes": {
+                                "ARM64_V8A": 24026571,
+                                "ARMEABI_V7A": 24026571,
+                                "X86_64": 24026571,
+                                "X86": 24026571
+                            },
+                            "isExperimental": false,
+                            "minSdk": 24,
+                            "description": "APKS · Android 7+"
+                        }
+                    ]
+                }
+            ],
+            "options": []
+        },
+        {
+            "name": "Disable analytics libraries",
+            "description": "Disables runtime analytics tracking calls and initializers (AppMetrica, MyTracker, Firebase).",
+            "default": true,
+            "category": null,
+            "dependencies": [],
+            "compatiblePackages": [
+                {
+                    "packageName": "ru.yandex.music",
+                    "name": "Yandex Music",
+                    "description": null,
+                    "apkFileType": "APKM",
+                    "appIconColor": "#FFCC00",
+                    "signatures": [
+                        "aca405ded8b25cb2e8c6da69425d2b4307d087c1276fc06ad5942731ccc51dba"
+                    ],
+                    "targets": [
+                        {
+                            "version": "2026.12.2 #177gpr",
+                            "versionCodes": {
+                                "ARM64_V8A": 24026621,
+                                "ARMEABI_V7A": 24026621,
+                                "X86_64": 24026621,
+                                "X86": 24026621
+                            },
+                            "isExperimental": false,
+                            "minSdk": 29,
+                            "description": "APKMirror · APKM · arm64 480–640 dpi (Android 10+) / universal 120–480 dpi (Android 12L+)"
+                        },
+                        {
+                            "version": "2026.11.2 #172gpr",
+                            "versionCodes": {
+                                "ARM64_V8A": 24026571,
+                                "ARMEABI_V7A": 24026571,
+                                "X86_64": 24026571,
+                                "X86": 24026571
+                            },
+                            "isExperimental": false,
+                            "minSdk": 24,
+                            "description": "APKS · Android 7+"
+                        }
+                    ]
+                }
+            ],
+            "options": []
+        },
+        {
+            "name": "Disable analytics manifest components",
+            "description": "Disables analytics and tracking components and metadata in AndroidManifest.xml.",
+            "default": true,
+            "category": null,
+            "dependencies": [],
+            "compatiblePackages": [
+                {
+                    "packageName": "ru.yandex.music",
+                    "name": "Yandex Music",
+                    "description": null,
+                    "apkFileType": "APKM",
+                    "appIconColor": "#FFCC00",
+                    "signatures": [
+                        "aca405ded8b25cb2e8c6da69425d2b4307d087c1276fc06ad5942731ccc51dba"
+                    ],
+                    "targets": [
+                        {
+                            "version": "2026.12.2 #177gpr",
+                            "versionCodes": {
+                                "ARM64_V8A": 24026621,
+                                "ARMEABI_V7A": 24026621,
+                                "X86_64": 24026621,
+                                "X86": 24026621
+                            },
+                            "isExperimental": false,
+                            "minSdk": 29,
+                            "description": "APKMirror · APKM · arm64 480–640 dpi (Android 10+) / universal 120–480 dpi (Android 12L+)"
+                        },
+                        {
+                            "version": "2026.11.2 #172gpr",
+                            "versionCodes": {
+                                "ARM64_V8A": 24026571,
+                                "ARMEABI_V7A": 24026571,
+                                "X86_64": 24026571,
+                                "X86": 24026571
+                            },
+                            "isExperimental": false,
+                            "minSdk": 24,
+                            "description": "APKS · Android 7+"
+                        }
+                    ]
+                }
+            ],
+            "options": []
+        },
+        {
+            "name": "Disable media card restoration",
+            "description": "Disables Media3 playback resumption and removes the media notification after playback pauses and the foreground grace period ends.",
+            "default": true,
+            "category": null,
+            "dependencies": [],
+            "compatiblePackages": [
+                {
+                    "packageName": "ru.yandex.music",
+                    "name": "Yandex Music",
+                    "description": null,
+                    "apkFileType": "APKM",
+                    "appIconColor": "#FFCC00",
+                    "signatures": [
+                        "aca405ded8b25cb2e8c6da69425d2b4307d087c1276fc06ad5942731ccc51dba"
+                    ],
+                    "targets": [
+                        {
+                            "version": "2026.12.2 #177gpr",
+                            "versionCodes": {
+                                "ARM64_V8A": 24026621,
+                                "ARMEABI_V7A": 24026621,
+                                "X86_64": 24026621,
+                                "X86": 24026621
+                            },
+                            "isExperimental": false,
+                            "minSdk": 29,
+                            "description": "APKMirror · APKM · arm64 480–640 dpi (Android 10+) / universal 120–480 dpi (Android 12L+)"
+                        },
+                        {
+                            "version": "2026.11.2 #172gpr",
+                            "versionCodes": {
+                                "ARM64_V8A": 24026571,
+                                "ARMEABI_V7A": 24026571,
+                                "X86_64": 24026571,
+                                "X86": 24026571
+                            },
+                            "isExperimental": false,
+                            "minSdk": 24,
+                            "description": "APKS · Android 7+"
+                        }
+                    ]
+                }
+            ],
+            "options": []
+        },
+        {
+            "name": "Disable video watch tracking",
+            "description": "Skips the OTT video event tracker, including start, progress and heartbeat reports.",
+            "default": true,
+            "category": null,
+            "dependencies": [],
+            "compatiblePackages": [
+                {
+                    "packageName": "ru.yandex.music",
+                    "name": "Yandex Music",
+                    "description": null,
+                    "apkFileType": "APKM",
+                    "appIconColor": "#FFCC00",
+                    "signatures": [
+                        "aca405ded8b25cb2e8c6da69425d2b4307d087c1276fc06ad5942731ccc51dba"
+                    ],
+                    "targets": [
+                        {
+                            "version": "2026.12.2 #177gpr",
+                            "versionCodes": {
+                                "ARM64_V8A": 24026621,
+                                "ARMEABI_V7A": 24026621,
+                                "X86_64": 24026621,
+                                "X86": 24026621
+                            },
+                            "isExperimental": false,
+                            "minSdk": 29,
+                            "description": "APKMirror · APKM · arm64 480–640 dpi (Android 10+) / universal 120–480 dpi (Android 12L+)"
+                        },
+                        {
+                            "version": "2026.11.2 #172gpr",
+                            "versionCodes": {
+                                "ARM64_V8A": 24026571,
+                                "ARMEABI_V7A": 24026571,
+                                "X86_64": 24026571,
+                                "X86": 24026571
+                            },
+                            "isExperimental": false,
+                            "minSdk": 24,
+                            "description": "APKS · Android 7+"
+                        }
+                    ]
+                }
+            ],
+            "options": []
+        },
+        {
+            "name": "Fix install conflict with Yandex apps",
+            "description": "Removes the duplicate declaration of a Yandex signature permission so the re-signed app can coexist with Yandex Market.",
+            "default": true,
+            "category": null,
+            "dependencies": [],
+            "compatiblePackages": [
+                {
+                    "packageName": "ru.yandex.music",
+                    "name": "Yandex Music",
+                    "description": null,
+                    "apkFileType": "APKM",
+                    "appIconColor": "#FFCC00",
+                    "signatures": [
+                        "aca405ded8b25cb2e8c6da69425d2b4307d087c1276fc06ad5942731ccc51dba"
+                    ],
+                    "targets": [
+                        {
+                            "version": "2026.12.2 #177gpr",
+                            "versionCodes": {
+                                "ARM64_V8A": 24026621,
+                                "ARMEABI_V7A": 24026621,
+                                "X86_64": 24026621,
+                                "X86": 24026621
+                            },
+                            "isExperimental": false,
+                            "minSdk": 29,
+                            "description": "APKMirror · APKM · arm64 480–640 dpi (Android 10+) / universal 120–480 dpi (Android 12L+)"
+                        },
+                        {
+                            "version": "2026.11.2 #172gpr",
+                            "versionCodes": {
+                                "ARM64_V8A": 24026571,
+                                "ARMEABI_V7A": 24026571,
+                                "X86_64": 24026571,
+                                "X86": 24026571
+                            },
+                            "isExperimental": false,
+                            "minSdk": 24,
+                            "description": "APKS · Android 7+"
+                        }
+                    ]
+                }
+            ],
+            "options": []
+        },
+        {
+            "name": "Hide Concerts tab",
+            "description": "Removes Concerts from both layouts of the bottom navigation.",
+            "default": true,
+            "category": null,
+            "dependencies": [],
+            "compatiblePackages": [
+                {
+                    "packageName": "ru.yandex.music",
+                    "name": "Yandex Music",
+                    "description": null,
+                    "apkFileType": "APKM",
+                    "appIconColor": "#FFCC00",
+                    "signatures": [
+                        "aca405ded8b25cb2e8c6da69425d2b4307d087c1276fc06ad5942731ccc51dba"
+                    ],
+                    "targets": [
+                        {
+                            "version": "2026.12.2 #177gpr",
+                            "versionCodes": {
+                                "ARM64_V8A": 24026621,
+                                "ARMEABI_V7A": 24026621,
+                                "X86_64": 24026621,
+                                "X86": 24026621
+                            },
+                            "isExperimental": false,
+                            "minSdk": 29,
+                            "description": "APKMirror · APKM · arm64 480–640 dpi (Android 10+) / universal 120–480 dpi (Android 12L+)"
+                        },
+                        {
+                            "version": "2026.11.2 #172gpr",
+                            "versionCodes": {
+                                "ARM64_V8A": 24026571,
+                                "ARMEABI_V7A": 24026571,
+                                "X86_64": 24026571,
+                                "X86": 24026571
+                            },
+                            "isExperimental": false,
+                            "minSdk": 24,
+                            "description": "APKS · Android 7+"
+                        }
+                    ]
+                }
+            ],
+            "options": []
+        },
+        {
+            "name": "Hide Favorite Artists announcement",
+            "description": "Hides the bottom sheet announcing the monthly top artists feature.",
+            "default": true,
+            "category": null,
+            "dependencies": [],
+            "compatiblePackages": [
+                {
+                    "packageName": "ru.yandex.music",
+                    "name": "Yandex Music",
+                    "description": null,
+                    "apkFileType": "APKM",
+                    "appIconColor": "#FFCC00",
+                    "signatures": [
+                        "aca405ded8b25cb2e8c6da69425d2b4307d087c1276fc06ad5942731ccc51dba"
+                    ],
+                    "targets": [
+                        {
+                            "version": "2026.12.2 #177gpr",
+                            "versionCodes": {
+                                "ARM64_V8A": 24026621,
+                                "ARMEABI_V7A": 24026621,
+                                "X86_64": 24026621,
+                                "X86": 24026621
+                            },
+                            "isExperimental": false,
+                            "minSdk": 29,
+                            "description": "APKMirror · APKM · arm64 480–640 dpi (Android 10+) / universal 120–480 dpi (Android 12L+)"
+                        },
+                        {
+                            "version": "2026.11.2 #172gpr",
+                            "versionCodes": {
+                                "ARM64_V8A": 24026571,
+                                "ARMEABI_V7A": 24026571,
+                                "X86_64": 24026571,
+                                "X86": 24026571
+                            },
+                            "isExperimental": false,
+                            "minSdk": 24,
+                            "description": "APKS · Android 7+"
+                        }
+                    ]
+                }
+            ],
+            "options": []
+        },
+        {
+            "name": "Hide Plus badge notifications",
+            "description": "Suppresses automatic Plus badge notifications, including offers. Keeps the Plus button available.",
+            "default": true,
+            "category": null,
+            "dependencies": [],
+            "compatiblePackages": [
+                {
+                    "packageName": "ru.yandex.music",
+                    "name": "Yandex Music",
+                    "description": null,
+                    "apkFileType": "APKM",
+                    "appIconColor": "#FFCC00",
+                    "signatures": [
+                        "aca405ded8b25cb2e8c6da69425d2b4307d087c1276fc06ad5942731ccc51dba"
+                    ],
+                    "targets": [
+                        {
+                            "version": "2026.12.2 #177gpr",
+                            "versionCodes": {
+                                "ARM64_V8A": 24026621,
+                                "ARMEABI_V7A": 24026621,
+                                "X86_64": 24026621,
+                                "X86": 24026621
+                            },
+                            "isExperimental": false,
+                            "minSdk": 29,
+                            "description": "APKMirror · APKM · arm64 480–640 dpi (Android 10+) / universal 120–480 dpi (Android 12L+)"
+                        },
+                        {
+                            "version": "2026.11.2 #172gpr",
+                            "versionCodes": {
+                                "ARM64_V8A": 24026571,
+                                "ARMEABI_V7A": 24026571,
+                                "X86_64": 24026571,
+                                "X86": 24026571
+                            },
+                            "isExperimental": false,
+                            "minSdk": 24,
+                            "description": "APKS · Android 7+"
+                        }
+                    ]
+                }
+            ],
+            "options": []
+        },
+        {
+            "name": "Hide ads in What to listen to",
+            "description": "Removes promotional banner blocks and skips Special and Featured cards carrying an ad disclaimer.",
+            "default": true,
+            "category": null,
+            "dependencies": [],
+            "compatiblePackages": [
+                {
+                    "packageName": "ru.yandex.music",
+                    "name": "Yandex Music",
+                    "description": null,
+                    "apkFileType": "APKM",
+                    "appIconColor": "#FFCC00",
+                    "signatures": [
+                        "aca405ded8b25cb2e8c6da69425d2b4307d087c1276fc06ad5942731ccc51dba"
+                    ],
+                    "targets": [
+                        {
+                            "version": "2026.12.2 #177gpr",
+                            "versionCodes": {
+                                "ARM64_V8A": 24026621,
+                                "ARMEABI_V7A": 24026621,
+                                "X86_64": 24026621,
+                                "X86": 24026621
+                            },
+                            "isExperimental": false,
+                            "minSdk": 29,
+                            "description": "APKMirror · APKM · arm64 480–640 dpi (Android 10+) / universal 120–480 dpi (Android 12L+)"
+                        },
+                        {
+                            "version": "2026.11.2 #172gpr",
+                            "versionCodes": {
+                                "ARM64_V8A": 24026571,
+                                "ARMEABI_V7A": 24026571,
+                                "X86_64": 24026571,
+                                "X86": 24026571
+                            },
+                            "isExperimental": false,
+                            "minSdk": 24,
+                            "description": "APKS · Android 7+"
+                        }
+                    ]
+                }
+            ],
+            "options": []
+        },
+        {
+            "name": "Hide promotional pop-ups",
+            "description": "Skips feature announcements and automatic messages at launch, on music tabs and in the full-screen player.",
+            "default": true,
+            "category": null,
+            "dependencies": [],
+            "compatiblePackages": [
+                {
+                    "packageName": "ru.yandex.music",
+                    "name": "Yandex Music",
+                    "description": null,
+                    "apkFileType": "APKM",
+                    "appIconColor": "#FFCC00",
+                    "signatures": [
+                        "aca405ded8b25cb2e8c6da69425d2b4307d087c1276fc06ad5942731ccc51dba"
+                    ],
+                    "targets": [
+                        {
+                            "version": "2026.12.2 #177gpr",
+                            "versionCodes": {
+                                "ARM64_V8A": 24026621,
+                                "ARMEABI_V7A": 24026621,
+                                "X86_64": 24026621,
+                                "X86": 24026621
+                            },
+                            "isExperimental": false,
+                            "minSdk": 29,
+                            "description": "APKMirror · APKM · arm64 480–640 dpi (Android 10+) / universal 120–480 dpi (Android 12L+)"
+                        },
+                        {
+                            "version": "2026.11.2 #172gpr",
+                            "versionCodes": {
+                                "ARM64_V8A": 24026571,
+                                "ARMEABI_V7A": 24026571,
+                                "X86_64": 24026571,
+                                "X86": 24026571
+                            },
+                            "isExperimental": false,
+                            "minSdk": 24,
+                            "description": "APKS · Android 7+"
+                        }
+                    ]
+                }
+            ],
+            "options": []
+        },
+        {
+            "name": "Hide promotional stories",
+            "description": "Closes promo story cards before loading slides, including links to these cards.",
+            "default": true,
+            "category": null,
+            "dependencies": [],
+            "compatiblePackages": [
+                {
+                    "packageName": "ru.yandex.music",
+                    "name": "Yandex Music",
+                    "description": null,
+                    "apkFileType": "APKM",
+                    "appIconColor": "#FFCC00",
+                    "signatures": [
+                        "aca405ded8b25cb2e8c6da69425d2b4307d087c1276fc06ad5942731ccc51dba"
+                    ],
+                    "targets": [
+                        {
+                            "version": "2026.12.2 #177gpr",
+                            "versionCodes": {
+                                "ARM64_V8A": 24026621,
+                                "ARMEABI_V7A": 24026621,
+                                "X86_64": 24026621,
+                                "X86": 24026621
+                            },
+                            "isExperimental": false,
+                            "minSdk": 29,
+                            "description": "APKMirror · APKM · arm64 480–640 dpi (Android 10+) / universal 120–480 dpi (Android 12L+)"
+                        },
+                        {
+                            "version": "2026.11.2 #172gpr",
+                            "versionCodes": {
+                                "ARM64_V8A": 24026571,
+                                "ARMEABI_V7A": 24026571,
+                                "X86_64": 24026571,
+                                "X86": 24026571
+                            },
+                            "isExperimental": false,
+                            "minSdk": 24,
+                            "description": "APKS · Android 7+"
+                        }
+                    ]
+                }
+            ],
+            "options": []
+        },
+        {
+            "name": "Remove launch promotion",
+            "description": "Skips the server-driven full-screen splash promotion shown when opening Yandex Music.",
+            "default": true,
+            "category": null,
+            "dependencies": [],
+            "compatiblePackages": [
+                {
+                    "packageName": "ru.yandex.music",
+                    "name": "Yandex Music",
+                    "description": null,
+                    "apkFileType": "APKM",
+                    "appIconColor": "#FFCC00",
+                    "signatures": [
+                        "aca405ded8b25cb2e8c6da69425d2b4307d087c1276fc06ad5942731ccc51dba"
+                    ],
+                    "targets": [
+                        {
+                            "version": "2026.12.2 #177gpr",
+                            "versionCodes": {
+                                "ARM64_V8A": 24026621,
+                                "ARMEABI_V7A": 24026621,
+                                "X86_64": 24026621,
+                                "X86": 24026621
+                            },
+                            "isExperimental": false,
+                            "minSdk": 29,
+                            "description": "APKMirror · APKM · arm64 480–640 dpi (Android 10+) / universal 120–480 dpi (Android 12L+)"
+                        },
+                        {
+                            "version": "2026.11.2 #172gpr",
+                            "versionCodes": {
+                                "ARM64_V8A": 24026571,
+                                "ARMEABI_V7A": 24026571,
+                                "X86_64": 24026571,
+                                "X86": 24026571
+                            },
+                            "isExperimental": false,
+                            "minSdk": 24,
+                            "description": "APKS · Android 7+"
+                        }
+                    ]
+                }
+            ],
+            "options": []
+        },
+        {
+            "name": "Use a separate Yandex ID account type",
+            "description": "Uses Passport's standalone SSO account type for the re-signed app. Sign in again inside Yandex Music.",
+            "default": true,
+            "category": null,
+            "dependencies": [],
+            "compatiblePackages": [
+                {
+                    "packageName": "ru.yandex.music",
+                    "name": "Yandex Music",
+                    "description": null,
+                    "apkFileType": "APKM",
+                    "appIconColor": "#FFCC00",
+                    "signatures": [
+                        "aca405ded8b25cb2e8c6da69425d2b4307d087c1276fc06ad5942731ccc51dba"
+                    ],
+                    "targets": [
+                        {
+                            "version": "2026.12.2 #177gpr",
+                            "versionCodes": {
+                                "ARM64_V8A": 24026621,
+                                "ARMEABI_V7A": 24026621,
+                                "X86_64": 24026621,
+                                "X86": 24026621
+                            },
+                            "isExperimental": false,
+                            "minSdk": 29,
+                            "description": "APKMirror · APKM · arm64 480–640 dpi (Android 10+) / universal 120–480 dpi (Android 12L+)"
+                        },
+                        {
+                            "version": "2026.11.2 #172gpr",
+                            "versionCodes": {
+                                "ARM64_V8A": 24026571,
+                                "ARMEABI_V7A": 24026571,
+                                "X86_64": 24026571,
+                                "X86": 24026571
+                            },
+                            "isExperimental": false,
+                            "minSdk": 24,
+                            "description": "APKS · Android 7+"
+                        }
+                    ]
+                }
+            ],
+            "options": []
+        }
+    ]
+}

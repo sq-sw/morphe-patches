@@ -1,0 +1,31 @@
+# Сборка
+
+Нужны JDK 21 с java и jar в PATH и PowerShell 7.4+. Скрипт зависимостей автоматически загружает и проверяет по SHA-256 [Morphe Desktop 2.1.1](https://github.com/MorpheApp/morphe-desktop/releases/tag/v2.1.1), [Kotlin 2.3.0](https://github.com/JetBrains/kotlin/releases/tag/v2.3.0) и [D8 8.13.17](https://storage.googleapis.com/r8-releases/raw/8.13.17/r8.jar). Для `-KotlinLibraries` укажите каталог `kotlinc/lib` или каталог с `kotlin-compiler-embeddable` и его зависимостями.
+
+```powershell
+pwsh -File scripts/dependencies.ps1
+pwsh -File build.ps1
+pwsh -File scripts/catalog.ps1
+```
+
+Скрипт кладёт JVM-классы и `classes.dex` в один `.mpp`. Manager читает DEX, а Morphe Desktop использует JVM-классы.
+
+## Проверка
+
+Положите исходные архивы рядом с `verify.ps1`. Каждая команда создаёт отдельную папку в `.work` с неподписанными APK, логами и отчётами JSON.
+
+```powershell
+java -jar .work/morphe.jar list-patches --patches music-cleanup.mpp
+pwsh -File verify.ps1
+pwsh -File verify.ps1 -Mode STRIP_FAST
+```
+
+Скрипт применяет все патчи с `--validate`, проверяет отчёт Morphe и читает ресурсы, манифест и выбранные инструкции DEX в готовых APK через `tests/VerifyMusic.java`. По умолчанию используется `FULL`. Эти проверки не запускают приложение на Android.
+
+## Выпуск версии
+
+1. Обновите `VERSION` в формате `X.Y.Z`, добавьте в начало `CHANGELOG.md` раздел `## X.Y.Z` и обновите [описания патчей](PATCHES.md).
+2. Выполните сборку и локальные проверки. В pull request GitHub Actions собирает MPP и сверяет имена патчей с документацией. Исходные APK в CI не требуются.
+3. После слияния в `main` [GitHub Actions](.github/workflows/release.yml) публикует новый релиз с файлом `patches-X.Y.Z.mpp` и записывает `patches-bundle.json` и `patches-list.json` в репозиторий. Эти два файла обновляет бот. Изменения без повышения версии не создают релиз.
+
+Для повторного запуска после сбоя используйте **Actions → Build and release → Run workflow** на ветке `main`.

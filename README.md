@@ -1,0 +1,53 @@
+<div align="center">
+  <img src="patches-bundle.png" width="104" alt="">
+  <h1>Music Cleanup</h1>
+  <p>15 патчей для Яндекс Музыки на Android</p>
+  <a href="https://morphe.software/add-source?github=sq-sw/morphe-patches"><img src="https://img.shields.io/badge/Добавить_в_Morphe_Manager-FFE252?style=for-the-badge&labelColor=141624" alt="Добавить в Morphe Manager"></a>
+  <a href="https://github.com/sq-sw/morphe-patches/releases/latest"><img src="https://img.shields.io/github/v/release/sq-sw/morphe-patches?label=MPP&style=for-the-badge&color=343957" alt="Скачать MPP"></a>
+  <p><a href="PATCHES.md">Все патчи</a> · <a href="CHANGELOG.md">Что нового</a> · <a href="BUILD.md">Сборка и тесты</a></p>
+</div>
+
+Music Cleanup скрывает промоокна, истории, рекламу в ленте и вкладку «Концерты», отключает AppsFlyer и ограничивает отправку аналитики. Отдельные патчи помогают установить переподписанную Музыку рядом с другими приложениями Яндекса.
+
+## Установка
+
+1. Установите [Morphe Manager](https://github.com/MorpheApp/morphe-manager/releases/latest) с Morphe Patcher 2.3.0 или новее. На телефоне нажмите **[Добавить источник](https://morphe.software/add-source?github=sq-sw/morphe-patches)** и подтвердите добавление. Через этот источник Manager сможет получать обновления.
+2. Выберите **Yandex Music** (`ru.yandex.music`). Скачайте подходящий архив из [каталога APKMirror](https://www.apkmirror.com/apk/direct-cursus-computer-systems-trading-llc/yandex-music/) или выберите имеющийся файл. **Если Manager открывает Google**, перейдите в каталог напрямую. Штатную ссылку выбирает сервер Morphe. Для перехода через «Use a helper app» есть [отдельный помощник](helper/README.md).
+3. Откройте в Manager целый APKM или APKS. Извлекать `base.apk` и устанавливать оригинал не нужно.
+4. По умолчанию включены все патчи. Для ручного выбора включите **Expert mode**. Если установлен Яндекс Маркет, оставьте **Fix install conflict with Yandex apps**. Для входа после переподписи оставьте **Use a separate Yandex ID account type**.
+5. Соберите и установите приложение. Для обновления поверх предыдущей модификации нужен тот же ключ подписи. Если потребуется удаление, сначала сохраните локальные данные.
+
+<details>
+<summary><b>Как добавить источник вручную или установить MPP без ссылки</b></summary>
+
+В разделе источников Manager добавьте GitHub-репозиторий `sq-sw/morphe-patches` или укажите URL метаданных.
+
+```text
+https://raw.githubusercontent.com/sq-sw/morphe-patches/main/patches-bundle.json
+```
+
+Для разовой установки скачайте файл `patches-*.mpp` из [последнего релиза](https://github.com/sq-sw/morphe-patches/releases/latest) и откройте его в Manager.
+
+</details>
+
+## Совместимые версии
+
+| Яндекс Музыка | Код версии | Архив | Android | Архитектура и экран |
+| --- | --- | --- | --- | --- |
+| **2026.12.2 #177gpr** | 24026621 | APKM `1arch_2dpi` | 10+ | arm64-v8a, 480 или 640 dpi |
+| **2026.12.2 #177gpr** | 24026621 | APKM `4arch_6dpi` | 12L+ | arm64-v8a, armeabi-v7a, x86, x86_64, 120–480 dpi |
+| 2026.11.2 #172gpr | 24026571 | APKS | 7+ | Проверен архив #172gpr |
+
+Оба варианта #177gpr имеют один код версии. Manager показывает общий минимум Android 10. Учитывайте требования конкретного архива. Версия #172.1gpr не поддерживается.
+
+## Перед установкой
+
+- Патчи промоокон могут скрыть и полезные уведомления Плюса. Показ конкретных кампаний зависит от аккаунта.
+- После паузы системная карточка плеера может исчезнуть. Чтобы сохранить возобновление из карточки, отключите **Disable media card restoration**.
+- Проверены применение патчей, манифест и код APK в режимах FULL и STRIP_FAST. Подробности и ограничения собраны в [описании патчей](PATCHES.md).
+
+## Проект
+
+Исходники доступны по [GPLv3](LICENSE) с [дополнительным условием об именовании](NOTICE). В патчах аналитики использован код [Basil-AS/ru-apps-patches](https://github.com/Basil-AS/ru-apps-patches/tree/942c2ac926673db3c49c1a581ed3a9891e47023c).
+
+Независимый проект, совместимый с Morphe. APK Яндекс Музыки в репозитории и релизах нет.

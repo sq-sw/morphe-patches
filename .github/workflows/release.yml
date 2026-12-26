@@ -1,0 +1,50 @@
+name: Build and release
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - run: pwsh -File scripts/dependencies.ps1
+      - run: pwsh -File build.ps1
+      - run: pwsh -File scripts/catalog.ps1
+      - uses: actions/upload-artifact@v4
+        with:
+          name: music-cleanup
+          path: |
+            music-cleanup.mpp
+            patches-list.json
+            .work/notes.md
+          include-hidden-files: true
+          if-no-files-found: error
+
+  release:
+    needs: build
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    concurrency: music-cleanup-release
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/download-artifact@v4
+        with:
+          name: music-cleanup
+      - run: pwsh -File scripts/release.ps1
+        env:
+          GH_TOKEN: ${{ github.token }}
