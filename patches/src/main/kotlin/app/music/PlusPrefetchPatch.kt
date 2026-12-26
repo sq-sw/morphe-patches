@@ -15,7 +15,7 @@ val plusPrefetchPatch = bytecodePatch(
     description = "Enables the Plus SDK's resource cache. Uses extra data and storage. WebView falls back to normal loading for unfinished files.",
     default = false,
 ) {
-    compatibleWith(MUSIC_COMPATIBILITY)
+    targetMusic()
     execute {
         val december = isDecember
         val owner = if (december) "Lmzv;" else "Lcom/yandex/plus/home/api/prefetch/k;"

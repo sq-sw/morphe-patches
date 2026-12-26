@@ -32,6 +32,17 @@ fun main() {
     }
     val patches = loadPatchesFromJar(setOf(bundle)).filter { it.name != null }.sortedBy { it.name }
     check(patches.isNotEmpty() && patches.distinctBy { it.name }.size == patches.size)
+    // Manager takes the union of named targets across the source before building its search URL.
+    val guard = patches.map { it.dependencies.toSet() }.reduce { a, b -> a intersect b }.single()
+    check(guard.name == null) { "All Music patches must share the internal build check" }
+    for (patch in patches) {
+        val app = patch.compatibility.orEmpty().single()
+        val target = app.targets.orEmpty().single()
+        check(app.packageName == "ru.yandex.music" && app.apkFileType == ApkFileType.APKM &&
+            !app.signatures.isNullOrEmpty() && target.version == null && target.versionCodes.isNullOrEmpty()) {
+            "Unexpected Music download target in ${patch.name}"
+        }
+    }
     val catalog = buildJsonObject {
         put("version", version)
         putJsonArray("patches") {

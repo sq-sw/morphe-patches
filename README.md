@@ -12,7 +12,7 @@ Music Cleanup скрывает промоокна, истории и рекла�
 ## Установка
 
 1. Установите [Morphe Manager](https://github.com/MorpheApp/morphe-manager/releases/latest) с Morphe Patcher 2.3.0 или новее. На телефоне нажмите **[Добавить источник](https://morphe.software/add-source?github=sq-sw/morphe-patches)** и подтвердите добавление. Через этот источник Manager сможет получать обновления.
-2. Выберите **Yandex Music** (`ru.yandex.music`). Скачайте подходящий архив из [каталога APKMirror](https://www.apkmirror.com/apk/direct-cursus-computer-systems-trading-llc/yandex-music/) или выберите имеющийся файл. **Если Manager открывает Google**, перейдите в каталог напрямую. Штатную ссылку выбирает сервер Morphe. Для перехода через «Use a helper app» есть [отдельный помощник](helper/README.md).
+2. Выберите **Yandex Music** (`ru.yandex.music`) и нажмите **Загрузить оригинальный APK**. С версии 1.1.4 Manager запрашивает последнюю сборку. Надпись «Любая версия» относится только к поиску. Если кнопка ведёт на Google или предлагается неподдерживаемая версия, откройте **[Яндекс Музыку 2026.12.2 #177gpr на APKMirror](https://www.apkmirror.com/apk/direct-cursus-computer-systems-trading-llc/yandex-music/yandex-music-books-podcasts-2026-12-2-177gpr-release/)**. Выберите подходящий вариант по таблице ниже.
 3. Откройте в Manager целый APKM или APKS. Извлекать `base.apk` и устанавливать оригинал не нужно.
 4. По умолчанию включены 17 патчей, включая **Limit VPN and network data collection** и **Disable screenshot detection**. Для предзагрузки меню Плюса включите **Expert mode → Prefetch Plus menu resources**. Если установлен Яндекс Маркет, оставьте **Fix install conflict with Yandex apps**. Для входа после переподписи оставьте **Use a separate Yandex ID account type**.
 5. Соберите и установите приложение. Для обновления поверх предыдущей модификации нужен тот же ключ подписи. Если потребуется удаление, сначала сохраните локальные данные.
@@ -38,7 +38,9 @@ https://raw.githubusercontent.com/sq-sw/morphe-patches/main/patches-bundle.json
 | **2026.12.2 #177gpr** | 24026621 | APKM `4arch_6dpi` | 12L+ | arm64-v8a, armeabi-v7a, x86, x86_64, 120–480 dpi |
 | 2026.11.2 #172gpr | 24026571 | APKS | 7+ | Проверен архив #172gpr |
 
-Оба варианта #177gpr имеют один код версии. Manager показывает общий минимум Android 10. Учитывайте требования конкретного архива. Версия #172.1gpr не поддерживается.
+Оба варианта #177gpr имеют один код версии. Учитывайте требования конкретного архива. Music Cleanup проверяет имя пакета, версию и код сборки перед применением патчей. Версии #172.1gpr и #178gpr не поддерживаются.
+
+В режиме поиска последней версии Manager не показывает список сборок и не сравнивает установленную версию с рекомендованной. Сайт и конкретный файл выбирает сервер Morphe. Для выбора вручную есть [каталог APKMirror](https://www.apkmirror.com/apk/direct-cursus-computer-systems-trading-llc/yandex-music/) и [отдельный помощник](helper/README.md).
 
 ## Перед установкой
 

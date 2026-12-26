@@ -18,7 +18,7 @@ val hideFeedAdsPatch = bytecodePatch(
     description = "Removes promotional banner blocks and skips Special and Featured cards carrying an ad disclaimer.",
     default = true,
 ) {
-    compatibleWith(MUSIC_COMPATIBILITY)
+    targetMusic()
 
     execute {
         val registrar = if (isDecember) "Lcik;" else "Lmvh;"
@@ -82,7 +82,7 @@ val hidePromotionalPopupsPatch = bytecodePatch(
     description = "Skips feature announcements and automatic messages at launch, on music tabs and in the full-screen player.",
     default = true,
 ) {
-    compatibleWith(MUSIC_COMPATIBILITY)
+    targetMusic()
 
     execute {
         val kind = if (isDecember) "Lmk30;" else "Lsdw;"
@@ -173,7 +173,7 @@ val hidePromoStoriesPatch = bytecodePatch(
     description = "Closes promo story cards before loading slides, including links to these cards.",
     default = true,
 ) {
-    compatibleWith(MUSIC_COMPATIBILITY)
+    targetMusic()
     execute {
         val create = requireMethod("Lru/yandex/music/cards/CardsActivity;", "onCreate", "V", "Landroid/os/Bundle;")
         val code = create.implementation!!.instructions
@@ -196,7 +196,7 @@ val hidePlusPlaquePatch = bytecodePatch(
     description = "Suppresses automatic Plus badge notifications, including offers. Keeps the Plus button available.",
     default = true,
 ) {
-    compatibleWith(MUSIC_COMPATIBILITY)
+    targetMusic()
     execute {
         val owner = if (isDecember) "Lr1b;" else "Lmm9;"
         val constructor = requireMethod(owner, "<init>", "V")

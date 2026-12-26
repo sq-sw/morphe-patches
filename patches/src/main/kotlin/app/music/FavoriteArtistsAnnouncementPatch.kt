@@ -13,7 +13,7 @@ val hideFavoriteArtistsAnnouncementPatch = bytecodePatch(
     description = "Hides the bottom sheet announcing the monthly top artists feature.",
     default = true,
 ) {
-    compatibleWith(MUSIC_COMPATIBILITY)
+    targetMusic()
     execute {
         val kind = if (isDecember) "Lmk30;" else "Lsdw;"
         val filter = if (isDecember) "Lok30;" else "Ludw;"

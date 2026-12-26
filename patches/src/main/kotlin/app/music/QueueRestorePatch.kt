@@ -14,7 +14,7 @@ val limitQueueRestoreDelayPatch = bytecodePatch(
     description = "Waits at most 750 ms for cross-device sync before trying the saved local queue. Affects My Wave and the mini-player.",
     default = true,
 ) {
-    compatibleWith(MUSIC_COMPATIBILITY)
+    targetMusic()
     execute {
         val december = isDecember
         val config = if (december) "Lv7x;" else "Lapq;"

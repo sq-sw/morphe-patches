@@ -11,7 +11,7 @@ val fixYandexInstallConflictPatch = resourcePatch(
     description = "Removes the duplicate declaration of a Yandex signature permission so the re-signed app can coexist with Yandex Market.",
     default = true,
 ) {
-    compatibleWith(MUSIC_COMPATIBILITY)
+    targetMusic()
 
     execute {
         document("AndroidManifest.xml").use { manifestDocument ->

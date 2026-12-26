@@ -15,7 +15,7 @@ val disableMusicTelemetryPatch = bytecodePatch(
     description = "Skips technical metric exports and keeps Firebase Crashlytics automatic collection off.",
     default = true,
 ) {
-    compatibleWith(MUSIC_COMPATIBILITY)
+    targetMusic()
     execute {
         val exporter = if (isDecember) "Lcpj;" else "Lb4h;"
         val result = if (isDecember) "Lio/opentelemetry/sdk/common/CompletableResultCode;" else "Loq6;"
@@ -69,7 +69,7 @@ val disableVideoTrackingPatch = bytecodePatch(
     description = "Skips the OTT video event tracker, including start, progress and heartbeat reports.",
     default = true,
 ) {
-    compatibleWith(MUSIC_COMPATIBILITY)
+    targetMusic()
     execute {
         val video = "Lru/yandex/video/m3/ott/data/dto/VhVideoData;"
         val gate = requireMethod(video, "getShouldUseOttTracking", "Z")

@@ -30,7 +30,7 @@ val disableScreenshotDetection = bytecodePatch(
     description = "Stops Music, stories, web chat and AppMetrica from listening for screenshots. Keeps manual sharing available.",
     default = true,
 ) {
-    compatibleWith(MUSIC_COMPATIBILITY)
+    targetMusic()
     dependsOn(removeCapturePermission)
     execute {
         val activity = "Landroid/app/Activity;"

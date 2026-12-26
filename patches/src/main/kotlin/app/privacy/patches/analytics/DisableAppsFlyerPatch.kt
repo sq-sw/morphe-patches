@@ -8,7 +8,7 @@ import app.morphe.patcher.patch.bytecodePatch
 import app.morphe.patcher.patch.resourcePatch
 import app.music.isDecember
 import app.music.requireMethod
-import app.privacy.patches.analytics.jl4ctuk.DISABLE_ANALYTICS_COMPATIBILITY
+import app.music.targetMusic
 import app.shared.*
 import com.android.tools.smali.dexlib2.Opcode
 import java.util.logging.Logger
@@ -42,7 +42,7 @@ val disableAppsFlyerPatch = bytecodePatch(
     description = "Skips AppsFlyer startup, initialization, event logging and the install referrer receiver.",
     default = true,
 ) {
-    compatibleWith(*DISABLE_ANALYTICS_COMPATIBILITY)
+    targetMusic()
     dependsOn(disableAppsFlyerManifestPatch)
 
     execute {

@@ -12,7 +12,7 @@ val isolatePassportAccountPatch = resourcePatch(
     description = "Uses Passport's standalone SSO account type for the re-signed app. Sign in again inside Yandex Music.",
     default = true,
 ) {
-    compatibleWith(MUSIC_COMPATIBILITY)
+    targetMusic()
 
     execute {
         document("res/values/strings.xml").use { strings ->

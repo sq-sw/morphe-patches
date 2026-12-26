@@ -28,7 +28,7 @@ val disableLaunchPromotionPatch = bytecodePatch(
     description = "Skips the server-driven full-screen splash promotion shown when opening Yandex Music.",
     default = true,
 ) {
-    compatibleWith(MUSIC_COMPATIBILITY)
+    targetMusic()
     execute {
         // This is the optional dynamic splash controller. Its existing disabled branch returns normally.
         val controller = requireMethod(if (isDecember) "Lmv10;" else "Ldyu;", "b", "V")
@@ -46,7 +46,7 @@ val disablePlaybackResumptionPatch = bytecodePatch(
     description = "Disables Media3 playback resumption and removes the media notification after playback pauses and the foreground grace period ends.",
     default = true,
 ) {
-    compatibleWith(MUSIC_COMPATIBILITY)
+    targetMusic()
     execute {
         val session = if (isDecember) "Ltwm;" else "Ljzj;"
         val callback = if (isDecember) requireMethod("Lqwm;", "f", "Lu1l;", session, "Lu0n;")

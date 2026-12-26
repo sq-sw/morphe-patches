@@ -135,7 +135,7 @@ val limitNetworkData = bytecodePatch(
     description = "Stops known VPN probes and limits SIM, carrier, Wi-Fi and DNS reads. Servers still see the connection IP. May affect sign-in, region selection and network diagnostics.",
     default = true,
 ) {
-    compatibleWith(MUSIC_COMPATIBILITY)
+    targetMusic()
     execute {
         val dec = isDecember
         stopNetworkProbes(dec)

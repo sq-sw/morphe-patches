@@ -2,7 +2,7 @@
 package app.privacy.patches.analytics.jl4ctuk
 
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
-import app.music.MUSIC_COMPATIBILITY
+import app.music.targetMusic
 import app.morphe.patcher.patch.PatchException
 import app.morphe.patcher.patch.bytecodePatch
 import app.morphe.patcher.patch.resourcePatch
@@ -16,8 +16,6 @@ import org.w3c.dom.Element
 import java.util.logging.Logger
 
 private val logger = Logger.getLogger("DisableAnalytics")
-
-internal val DISABLE_ANALYTICS_COMPATIBILITY = arrayOf(MUSIC_COMPATIBILITY)
 
 private const val APP_METRICA_API_CLASS = "Lio/appmetrica/analytics/AppMetrica;"
 private const val APP_METRICA_CONFIG_CLASS = "Lio/appmetrica/analytics/AppMetricaConfig;"
@@ -159,7 +157,7 @@ val disableAnalyticsManifestPatch = resourcePatch(
     description = "Disables analytics and tracking components and metadata in AndroidManifest.xml.",
     default = true,
 ) {
-    compatibleWith(*DISABLE_ANALYTICS_COMPATIBILITY)
+    targetMusic()
 
     execute {
         document("AndroidManifest.xml").use { document ->
@@ -289,7 +287,7 @@ val disableAnalyticsDependency = bytecodePatch(
     description = "Disables runtime analytics tracking calls and initializers (AppMetrica, MyTracker, Firebase).",
     default = true,
 ) {
-    compatibleWith(*DISABLE_ANALYTICS_COMPATIBILITY)
+    targetMusic()
 
     execute {
         // Keep push delivery and notification actions, suppress their interaction reports.
