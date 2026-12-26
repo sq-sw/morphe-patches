@@ -3,18 +3,18 @@ package app.music
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructionsWithLabels
 import app.morphe.patcher.extensions.InstructionExtensions.replaceInstruction
-import app.morphe.patcher.patch.BytecodePatchContext
+import app.morphe.patcher.patch.mutableClassDefBy
+import app.morphe.patcher.patch.patch
 import app.morphe.patcher.patch.PatchException
-import app.morphe.patcher.patch.bytecodePatch
 import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod
 import app.morphe.patcher.util.smali.ExternalLabel
 import app.shared.methodReferenceOrNull
 import app.shared.stringReferenceOrNull
-import com.android.tools.smali.dexlib2.Opcode
 import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.ReferenceInstruction
+import com.android.tools.smali.dexlib2.Opcode
 
-internal fun BytecodePatchContext.requireMethod(
+internal fun requireMethod(
     owner: String,
     name: String,
     returnType: String,
@@ -23,7 +23,7 @@ internal fun BytecodePatchContext.requireMethod(
     it.name == name && it.returnType == returnType && it.parameterTypes.map(CharSequence::toString) == parameters.toList()
 } ?: throw PatchException("Missing method: $owner->$name")
 
-val disableLaunchPromotionPatch = bytecodePatch(
+val disableLaunchPromotionPatch = patch(
     name = "Remove launch promotion",
     description = "Skips the server-driven full-screen splash promotion shown when opening Yandex Music.",
     default = true,
@@ -41,7 +41,7 @@ val disableLaunchPromotionPatch = bytecodePatch(
     }
 }
 
-val disablePlaybackResumptionPatch = bytecodePatch(
+val disablePlaybackResumptionPatch = patch(
     name = "Disable media card restoration",
     description = "Disables Media3 playback resumption and removes the media notification after playback pauses and the foreground grace period ends.",
     default = true,

@@ -2,15 +2,15 @@ package app.music
 
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
 import app.morphe.patcher.extensions.InstructionExtensions.replaceInstruction
+import app.morphe.patcher.patch.patch
 import app.morphe.patcher.patch.PatchException
-import app.morphe.patcher.patch.bytecodePatch
 import app.shared.fieldReferenceOrNull
 import app.shared.methodReferenceOrNull
 import app.shared.stringReferenceOrNull
-import com.android.tools.smali.dexlib2.Opcode
 import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
+import com.android.tools.smali.dexlib2.Opcode
 
-val disableMusicTelemetryPatch = bytecodePatch(
+val disableMusicTelemetryPatch = patch(
     name = "Disable Music telemetry and Crashlytics uploads",
     description = "Skips technical metric exports and keeps Firebase Crashlytics automatic collection off.",
     default = true,
@@ -64,7 +64,7 @@ val disableMusicTelemetryPatch = bytecodePatch(
     }
 }
 
-val disableVideoTrackingPatch = bytecodePatch(
+val disableVideoTrackingPatch = patch(
     name = "Disable video watch tracking",
     description = "Skips the OTT video event tracker, including start, progress and heartbeat reports.",
     default = true,

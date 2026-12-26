@@ -3,17 +3,18 @@ package app.music
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructionsWithLabels
 import app.morphe.patcher.extensions.InstructionExtensions.replaceInstruction
+import app.morphe.patcher.patch.patch
 import app.morphe.patcher.patch.PatchException
-import app.morphe.patcher.patch.bytecodePatch
 import app.morphe.patcher.util.smali.ExternalLabel
 import app.shared.fieldReferenceOrNull
 import app.shared.methodReferenceOrNull
 import app.shared.stringReferenceOrNull
-import com.android.tools.smali.dexlib2.Opcode
+import com.android.tools.smali.dexlib2.iface.instruction.NarrowLiteralInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.TwoRegisterInstruction
+import com.android.tools.smali.dexlib2.Opcode
 
-val hideFeedAdsPatch = bytecodePatch(
+val hideFeedAdsPatch = patch(
     name = "Hide ads in What to listen to",
     description = "Removes promotional banner blocks and skips Special and Featured cards carrying an ad disclaimer.",
     default = true,
@@ -77,7 +78,7 @@ val hideFeedAdsPatch = bytecodePatch(
     }
 }
 
-val hidePromotionalPopupsPatch = bytecodePatch(
+val hidePromotionalPopupsPatch = patch(
     name = "Hide promotional pop-ups",
     description = "Skips feature announcements and automatic messages at launch, on music tabs and in the full-screen player.",
     default = true,
@@ -98,25 +99,29 @@ val hidePromotionalPopupsPatch = bytecodePatch(
             "LANDING_WAVE_ONBOARDING_POPUP",
             "EXPANDED_PLAYER_TIMER_ONBOARDING",
             "ARTIST_SCREEN_ARTIST_PICK_POPUP",
-            "ARTISTS_TOP_ONBOARDING",
             "CONCERT_TAB_ONBOARDING",
         )
-        val checks = announcements.joinToString("\n") { announcement ->
-            """
-                const-string v1, "$announcement"
-                invoke-virtual {v1, v0}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
-                move-result v1
-                if-nez v1, :hide
-            """.trimIndent()
+        // Resolve names once when patching. Favorite Artists and GDPR have independent switches.
+        val init = requireMethod(kind, "<clinit>", "V").implementation!!.instructions
+        val mask = announcements.fold(0) { bits, name ->
+            val label = init.indices.singleOrNull { init[it].stringReferenceOrNull() == name }
+                ?: throw PatchException("Unknown announcement $name")
+            val ordinal = (init.getOrNull(label + 1) as? NarrowLiteralInstruction)?.narrowLiteral
+            if (ordinal == null || ordinal !in 0..30 ||
+                init.getOrNull(label + 2)?.methodReferenceOrNull()?.toString() !=
+                    "Ljava/lang/Enum;-><init>(Ljava/lang/String;I)V")
+                throw PatchException("Unexpected announcement ordinal for $name")
+            bits or (1 shl ordinal)
         }
         onboarding.addInstructionsWithLabels(
             0,
             """
-                invoke-virtual {p0}, Ljava/lang/Enum;->name()Ljava/lang/String;
-                move-result-object v0
-                $checks
-                goto :original
-                :hide
+                invoke-virtual {p0}, Ljava/lang/Enum;->ordinal()I
+                move-result v0
+                const v1, $mask
+                ushr-int/2addr v1, v0
+                and-int/lit8 v1, v1, 0x1
+                if-eqz v1, :original
                 const/4 v0, 0x0
                 return v0
             """.trimIndent(),
@@ -168,7 +173,7 @@ val hidePromotionalPopupsPatch = bytecodePatch(
     }
 }
 
-val hidePromoStoriesPatch = bytecodePatch(
+val hidePromoStoriesPatch = patch(
     name = "Hide promotional stories",
     description = "Closes promo story cards before loading slides, including links to these cards.",
     default = true,
@@ -191,7 +196,7 @@ val hidePromoStoriesPatch = bytecodePatch(
     }
 }
 
-val hidePlusPlaquePatch = bytecodePatch(
+val hidePlusPlaquePatch = patch(
     name = "Hide Plus badge notifications",
     description = "Suppresses automatic Plus badge notifications, including offers. Keeps the Plus button available.",
     default = true,

@@ -1,16 +1,16 @@
 package app.music
 
 import app.morphe.patcher.extensions.InstructionExtensions.replaceInstruction
+import app.morphe.patcher.patch.patch
 import app.morphe.patcher.patch.PatchException
-import app.morphe.patcher.patch.bytecodePatch
 import app.shared.fieldReferenceOrNull
 import app.shared.methodReferenceOrNull
 import app.shared.stringReferenceOrNull
-import com.android.tools.smali.dexlib2.Opcode
 import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.ReferenceInstruction
+import com.android.tools.smali.dexlib2.Opcode
 
-val hideCookieScreenPatch = bytecodePatch(
+val hideCookieScreenPatch = patch(
     name = "Hide cookie consent screen",
     description = "Skips the Music welcome screen without accepting or declining cookies. Does not block cookies or change saved consent.",
     default = true,

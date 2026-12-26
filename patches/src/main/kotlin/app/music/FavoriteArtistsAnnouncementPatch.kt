@@ -1,14 +1,15 @@
 package app.music
 
 import app.morphe.patcher.extensions.InstructionExtensions.replaceInstruction
+import app.morphe.patcher.patch.mutableClassDefBy
+import app.morphe.patcher.patch.patch
 import app.morphe.patcher.patch.PatchException
-import app.morphe.patcher.patch.bytecodePatch
 import app.shared.fieldReferenceOrNull
 import app.shared.methodReferenceOrNull
-import com.android.tools.smali.dexlib2.Opcode
 import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
+import com.android.tools.smali.dexlib2.Opcode
 
-val hideFavoriteArtistsAnnouncementPatch = bytecodePatch(
+val hideFavoriteArtistsAnnouncementPatch = patch(
     name = "Hide Favorite Artists announcement",
     description = "Hides the bottom sheet announcing the monthly top artists feature.",
     default = true,

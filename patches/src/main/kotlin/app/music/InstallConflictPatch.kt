@@ -1,12 +1,13 @@
 package app.music
 
-import app.morphe.patcher.patch.resourcePatch
+import app.morphe.patcher.patch.document
+import app.morphe.patcher.patch.patch
 import app.shared.childrenNamed
 import app.shared.removeChildren
 
 private const val YANDEX_CREDENTIALS_PERMISSION = "com.yandex.permission.READ_CREDENTIALS"
 
-val fixYandexInstallConflictPatch = resourcePatch(
+val fixYandexInstallConflictPatch = patch(
     name = "Fix install conflict with Yandex apps",
     description = "Removes the duplicate declaration of a Yandex signature permission so the re-signed app can coexist with Yandex Market.",
     default = true,

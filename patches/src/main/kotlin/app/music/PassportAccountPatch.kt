@@ -1,13 +1,14 @@
 package app.music
 
+import app.morphe.patcher.patch.document
+import app.morphe.patcher.patch.patch
 import app.morphe.patcher.patch.PatchException
-import app.morphe.patcher.patch.resourcePatch
 import app.shared.childrenNamed
 
 private const val PASSPORT_ACCOUNT_RESOURCE = "passport_account_type"
 private const val MUSIC_PASSPORT_ACCOUNT_TYPE = "com.yandex.passport.musiccleanup.sso"
 
-val isolatePassportAccountPatch = resourcePatch(
+val isolatePassportAccountPatch = patch(
     name = "Use a separate Yandex ID account type",
     description = "Uses Passport's standalone SSO account type for the re-signed app. Sign in again inside Yandex Music.",
     default = true,

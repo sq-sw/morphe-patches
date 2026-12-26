@@ -1,15 +1,15 @@
 package app.music
 
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
+import app.morphe.patcher.patch.patch
 import app.morphe.patcher.patch.PatchException
-import app.morphe.patcher.patch.bytecodePatch
 import app.shared.methodReferenceOrNull
 import app.shared.stringReferenceOrNull
-import com.android.tools.smali.dexlib2.Opcode
 import com.android.tools.smali.dexlib2.iface.instruction.FiveRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
+import com.android.tools.smali.dexlib2.Opcode
 
-val limitQueueRestoreDelayPatch = bytecodePatch(
+val limitQueueRestoreDelayPatch = patch(
     name = "Limit queue restore delay",
     description = "Waits at most 750 ms for cross-device sync before trying the saved local queue. Affects My Wave and the mini-player.",
     default = true,

@@ -2,11 +2,11 @@ package app.music
 
 import app.morphe.patcher.patch.ApkFileType
 import app.morphe.patcher.patch.AppTarget
-import app.morphe.patcher.patch.BytecodePatchContext
 import app.morphe.patcher.patch.Compatibility
+import app.morphe.patcher.patch.packageMetadata
+import app.morphe.patcher.patch.patch
 import app.morphe.patcher.patch.PatchBuilder
 import app.morphe.patcher.patch.PatchException
-import app.morphe.patcher.patch.bytecodePatch
 
 private const val DECEMBER = "2026.12.2 #177gpr"
 private const val NOVEMBER = "2026.11.2 #172gpr"
@@ -23,7 +23,7 @@ private val musicCompatibility = Compatibility(
     targets = listOf(AppTarget(version = null)),
 )
 
-private val checkMusicBuild = bytecodePatch {
+private val checkMusicBuild = patch {
     execute {
         val metadata = packageMetadata
         val version = metadata.versionName
@@ -45,7 +45,7 @@ internal fun PatchBuilder<*>.targetMusic() {
 }
 
 // The two December APKM variants have identical DEX files. Their resources differ.
-internal val BytecodePatchContext.isDecember: Boolean
+internal val isDecember: Boolean
     get() = when (val version = packageMetadata.versionName) {
         DECEMBER -> true
         NOVEMBER -> false

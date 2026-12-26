@@ -29,6 +29,60 @@ class VerifyMusic {
         return i instanceof ReferenceInstruction r ? r.getReference().toString() : "";
     }
 
+    static void verifyManifest(ResXmlElement root) {
+        var application = (ResXmlElement) root.getElements("application").next();
+        var services = names(application, "service");
+        var receivers = names(application, "receiver");
+        String push = "com.yandex.metrica.push.";
+        check(services.containsAll(List.of(push + "service.PushJobService", push + "service.PushService",
+            push + "firebase.MetricaMessagingService", "ru.yandex.music.push.update.YaMetricaMessagingService")) &&
+            receivers.containsAll(List.of(push + "core.notification.MetricaPushBroadcastReceiver",
+                push + "core.notification.TtlBroadcastReceiver")) &&
+            names(application, "activity").contains(push + "core.notification.MetricaPushDummyActivity"),
+            "Push delivery, actions or expiry missing");
+        check(!receivers.contains(push + "core.notification.MetricaPushNotificationStatusChangeHandler") &&
+            services.stream().noneMatch(n -> n.startsWith("io.appmetrica.analytics.")) &&
+            names(application, "provider").stream().noneMatch(n -> n.startsWith("io.appmetrica.analytics.")),
+            "Analytics service, provider or observer left in manifest");
+        var blocked = new HashSet<>(List.of("com.appsflyer.MultipleInstallBroadcastReceiver",
+            "com.google.firebase.sessions.SessionLifecycleService"));
+        var elements = root.recursiveElements();
+        while (elements.hasNext()) {
+            var element = (ResXmlElement) elements.next();
+            var name = element.searchAttributeByResourceId(0x01010003);
+            if (name == null || name.getValueAsString() == null) continue;
+            String value = name.getValueAsString();
+            check(!Set.of("com.appsflyer.referrer.INSTALL_PROVIDER", "com.yandex.android.advid.IDENTIFIER_SERVICE",
+                "com.yandex.preinstallsatellite.appmetrica.AppMetricaContentProvider").contains(value), value);
+            if (blocked.remove(value)) {
+                var enabled = element.searchAttributeByName("enabled");
+                check(enabled != null && !enabled.getValueAsBoolean(), value);
+            }
+        }
+        check(blocked.isEmpty(), "Missing component check " + blocked);
+    }
+
+    static int verifyConfig(com.android.tools.smali.dexlib2.iface.Method method) {
+        String type = method.getDefiningClass();
+        if (!method.getName().equals("<init>") || method.getParameterTypes().size() != 1) return 0;
+        var flags = new HashSet<>(List.of("dataSendingEnabled"));
+        if (type.endsWith("/AppMetricaConfig;")) flags.addAll(List.of("advIdentifiersTracking",
+            "locationTracking", "sessionsAutoTrackingEnabled", "appOpenTrackingEnabled"));
+        Instruction prev = null;
+        for (var i : method.getImplementation().getInstructions()) {
+            if (i.getOpcode() == IPUT_OBJECT && i instanceof ReferenceInstruction field &&
+                field.getReference() instanceof com.android.tools.smali.dexlib2.iface.reference.FieldReference f &&
+                flags.remove(f.getName())) {
+                check(prev instanceof OneRegisterInstruction v && prev.getOpcode() == SGET_OBJECT &&
+                    ref(prev).equals("Ljava/lang/Boolean;->FALSE:Ljava/lang/Boolean;") &&
+                    v.getRegisterA() == ((TwoRegisterInstruction) i).getRegisterA(), "AppMetrica " + f);
+            }
+            prev = i;
+        }
+        check(flags.isEmpty(), "Missing config flags " + flags);
+        return 1;
+    }
+
     // Scan all callers, including obfuscated classes outside the owners known by the patch.
     static void verifyNetwork(com.android.tools.smali.dexlib2.iface.Method method, Set<String> pending) {
         var type = method.getDefiningClass();
@@ -96,14 +150,16 @@ class VerifyMusic {
             december = manifest.getVersionCode() == 24026621;
             check(december || manifest.getVersionCode() == 24026571, "Unexpected build code");
             var root = manifest.getManifestElement();
+            verifyManifest(root);
             var permissions = names(root, "uses-permission");
-            check(!permissions.contains("android.permission.DETECT_SCREEN_CAPTURE") &&
-                !names(root, "uses-permission-sdk-23").contains("android.permission.DETECT_SCREEN_CAPTURE"),
+            permissions.addAll(names(root, "uses-permission-sdk-23"));
+            check(!permissions.contains("android.permission.DETECT_SCREEN_CAPTURE"),
                 "Screenshot permission still present");
             check(permissions.contains("com.yandex.permission.READ_CREDENTIALS"), "Permission request missing");
             check(!names(root, "permission").contains("com.yandex.permission.READ_CREDENTIALS"), "Duplicate declaration");
             check(Collections.disjoint(permissions, Set.of("com.google.android.gms.permission.AD_ID",
-                "android.permission.ACCESS_ADSERVICES_ATTRIBUTION")), "Advertising permissions");
+                "android.permission.ACCESS_ADSERVICES_ATTRIBUTION", "android.permission.ACCESS_ADSERVICES_AD_ID",
+                "android.permission.ACCESS_ADSERVICES_TOPICS")), "Advertising permissions");
             var account = apk.getTableBlock().getEntries("ru.yandex.music", "string", "passport_account_type");
             check(account.hasNext(), "Missing Passport account");
             while (account.hasNext())
@@ -138,7 +194,21 @@ class VerifyMusic {
             december ? "Lcpj;->export" : "Lb4h;->b",
             december ? "Lqo9;->l" : "Lmj8;->c",
             december ? "Lbky;->E" : "Le72;->B"));
-        int appsFlyer = 0, push = 0;
+        String announcements = december ? "Lok30;->a" : "Ludw;->a";
+        String favorite = december ? "Ly20;->invokeSuspend" : "Lbz5;->invokeSuspend";
+        String launch = december ? "Lmv10;->b" : "Ldyu;->b";
+        String playback = december ? "Lqwm;->f" : "Ldbr;->c";
+        String media = "Landroidx/media3/session/MediaNotificationManager;->h";
+        String login = december ? "Lhpe;->invokeSuspend" : "Le6c;->invokeSuspend";
+        String coldStart = december ? "Lila;->invokeSuspend" : "Ln99;->invokeSuspend";
+        String url = "Lru/yandex/music/url/ui/UrlActivity;->";
+        String attribution = url + (december ? "D" : "C");
+        String featured = december ? "Lesf;->a" : "Lyvd;->a";
+        required.addAll(List.of(announcements, favorite, launch, playback, media, login, coldStart,
+            url + "onCreate", attribution, featured));
+        int appsFlyer = 0, push = 0, configs = 0;
+        var owners = new HashSet<String>();
+        for (var id : required) owners.add(id.substring(0, id.indexOf("->")));
         var network = new HashSet<>(List.of(
             "Lcom/yandex/passport/data/network/" + (december ? "d1;->r" : "y0;->m"),
             "Lcom/yandex/passport/internal/common/" + (december ? "j;" : "k;") + "->b",
@@ -152,10 +222,13 @@ class VerifyMusic {
                 boolean af = "Lcom/appsflyer/AppsFlyerLib;".equals(cls.getSuperclass());
                 boolean tracker = type.equals("Lcom/yandex/metrica/push/YandexMetricaPushTracker;");
                 boolean listener = listeners.remove(type);
-                boolean inspect = listener || af || tracker || required.stream().anyMatch(k -> k.startsWith(type + "->"));
+                boolean config = type.equals("Lio/appmetrica/analytics/AppMetricaConfig;") ||
+                    type.equals("Lio/appmetrica/analytics/ReporterConfig;");
+                boolean inspect = listener || af || tracker || owners.contains(type);
                 for (var method : cls.getMethods()) {
                     if (method.getImplementation() == null) continue;
                     verifyNetwork(method, network);
+                    if (config) configs += verifyConfig(method);
                     if (!inspect) continue;
                     String name = method.getName(), id = type + "->" + name;
                     if (listener) {
@@ -171,10 +244,55 @@ class VerifyMusic {
                         check(method.getImplementation().getInstructions().iterator().next().getOpcode() == RETURN_VOID, id);
                         push++;
                     }
+                    if (id.equals(attribution) && !method.getReturnType().equals("Ljava/lang/Object;")) continue;
                     if (!required.remove(id)) continue;
                     var code = new ArrayList<Instruction>();
                     method.getImplementation().getInstructions().forEach(code::add);
                     var refs = code.stream().map(VerifyMusic::ref).toList();
+                    if (id.equals(login) || id.equals(coldStart) || id.startsWith(url)) {
+                        check(refs.stream().noneMatch(r -> r.startsWith("Lcom/appsflyer/AppsFlyerLib;->")), id);
+                        if (id.equals(login)) check(refs.contains("auto_login") && !refs.contains("AF_Login"), id);
+                        continue;
+                    }
+                    if (id.equals(announcements)) {
+                        // Only the six promo ordinals. Exclude GDPR (4) and Favorite Artists (10).
+                        check(refs.get(0).equals("Ljava/lang/Enum;->ordinal()I") &&
+                            code.get(2) instanceof NarrowLiteralInstruction mask && mask.getNarrowLiteral() == 0xb86 &&
+                            code.get(3).getOpcode() == USHR_INT_2ADDR && code.get(4).getOpcode() == AND_INT_LIT8 &&
+                            code.get(5).getOpcode() == IF_EQZ && code.get(7).getOpcode() == RETURN, id);
+                        continue;
+                    }
+                    if (id.equals(favorite)) {
+                        int gate = refs.indexOf(december ? "Lmk30;->g:Lmk30;" : "Lsdw;->g:Lsdw;");
+                        check(gate >= 0 && code.get(gate + 3).getOpcode() == IF_EQZ &&
+                            (Boolean.getBoolean("showFavoriteArtists") ? code.get(gate + 2).getOpcode() == MOVE_RESULT :
+                                code.get(gate + 2) instanceof NarrowLiteralInstruction v && v.getNarrowLiteral() == 0), id);
+                        continue;
+                    }
+                    if (id.equals(launch)) {
+                        check(code.get(0).getOpcode() == RETURN_VOID, id);
+                        continue;
+                    }
+                    if (id.equals(featured)) {
+                        check(refs.get(0).equals(type + "->g:Ljava/lang/String;") &&
+                            refs.get(2).equals("Ljava/lang/String;->isEmpty()Z") &&
+                            code.get(6).getOpcode() == RETURN_OBJECT, id);
+                        continue;
+                    }
+                    if (id.equals(playback)) {
+                        int gate = refs.indexOf("Ljava/lang/Boolean;->booleanValue()Z");
+                        check(gate >= 0 && code.get(gate + 1) instanceof NarrowLiteralInstruction v &&
+                            v.getNarrowLiteral() == 0 && code.get(gate + 2).getOpcode() == IF_NEZ &&
+                            refs.contains("onPlaybackResumption("), id);
+                        continue;
+                    }
+                    if (id.equals(media)) {
+                        int ready = refs.indexOf(december ? "Latm;->f0()Z" : "Lxqj;->g0()Z");
+                        check(ready >= 4 && code.get(ready - 4).getOpcode() == IF_NEZ &&
+                            code.get(ready - 1).getOpcode() == IF_EQZ && code.get(ready + 2).getOpcode() == IF_EQZ &&
+                            refs.contains("Landroid/app/NotificationManager;->cancel(Ljava/lang/String;I)V"), id);
+                        continue;
+                    }
                     if (id.equals(mainCreate)) {
                         int gate = refs.indexOf(december ? "Lok30;->a(Lmk30;)Z" : "Ludw;->a(Lsdw;)Z");
                         int branch = gate + (december ? 2 : 3);
@@ -287,6 +405,7 @@ class VerifyMusic {
             }
         }
         check(network.isEmpty(), "Missing network checks " + network);
+        check(configs == 4, "Expected four AppMetrica config constructors, got " + configs);
         check(required.isEmpty(), "Missing methods " + required);
         check(listeners.isEmpty(), "Missing listener classes " + listeners);
         check(appsFlyer == 6 && push == 54, "Unexpected tracker method counts " + appsFlyer + "/" + push);

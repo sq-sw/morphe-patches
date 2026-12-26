@@ -3,41 +3,60 @@
 package app.privacy.patches.analytics
 
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
+import app.morphe.patcher.extensions.InstructionExtensions.replaceInstruction
+import app.morphe.patcher.patch.document
+import app.morphe.patcher.patch.mutableClassDefBy
+import app.morphe.patcher.patch.patch
 import app.morphe.patcher.patch.PatchException
-import app.morphe.patcher.patch.bytecodePatch
-import app.morphe.patcher.patch.resourcePatch
+import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod
 import app.music.isDecember
 import app.music.requireMethod
 import app.music.targetMusic
 import app.shared.*
+import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
 import com.android.tools.smali.dexlib2.Opcode
 import java.util.logging.Logger
 
 private const val APPS_FLYER_LIB_CLASS = "Lcom/appsflyer/AppsFlyerLib;"
 private val logger = Logger.getLogger("DisableAppsFlyer")
 
-private val disableAppsFlyerManifestPatch = resourcePatch {
+internal val disableAppsFlyerManifestPatch = patch {
     execute {
         document("AndroidManifest.xml").use { document ->
             val manifest = document.documentElement
             val application = manifest.childrenNamed("application").single()
 
-            manifest.removeChildren(
-                manifest.childrenNamed("uses-permission")
-                    .filter { it.getAttribute("android:name") == "com.appsflyer.referrer.INSTALL_PROVIDER" },
-            )
-
-            val disabledComponents = application.disableComponentsByPrefix(
-                "com.appsflyer.",
-            )
-
-            println("Disable AppsFlyer: disabled $disabledComponents manifest components.")
+            manifest.removeIntentQuery("com.appsflyer.referrer.INSTALL_PROVIDER")
+            if (application.disableComponentsByPrefix("com.appsflyer.") != 1)
+                throw PatchException("Expected one AppsFlyer install receiver")
         }
     }
 }
 
+private fun MutableMethod.flyerLookup(): Int {
+    val code = implementation!!.instructions
+    return code.indices.singleOrNull { i ->
+        code[i].methodReferenceOrNull()?.toString() == "$APPS_FLYER_LIB_CLASS->getInstance()$APPS_FLYER_LIB_CLASS" &&
+            code.getOrNull(i + 1)?.opcode == Opcode.MOVE_RESULT_OBJECT
+    } ?: throw PatchException("Missing AppsFlyer lookup in $this")
+}
+
+// Keep the surrounding coroutine and its normal null-result handling intact.
+private fun MutableMethod.skipAttribution(helper: MutableMethod) {
+    val i = flyerLookup()
+    val code = implementation!!.instructions
+    if (code[i + 2].methodReferenceOrNull()?.toString() != "Ljava/lang/Object;->getClass()Ljava/lang/Class;" ||
+        code[i + 3].opcode !in setOf(Opcode.IPUT, Opcode.IPUT_BOOLEAN) ||
+        code[i + 4].methodReferenceOrNull()?.toString() != helper.toString() ||
+        code[i + 5].opcode != Opcode.MOVE_RESULT_OBJECT || code[i + 6].opcode != Opcode.IF_NE)
+        throw PatchException("Unexpected AppsFlyer attribution call in $this")
+    val result = (code[i + 5] as OneRegisterInstruction).registerA
+    replaceInstruction(i + 5, "const/16 v$result, 0x0")
+    for (index in i + 4 downTo i) replaceInstruction(index, "nop")
+}
+
 @Suppress("unused")
-val disableAppsFlyerPatch = bytecodePatch(
+val disableAppsFlyerPatch = patch(
     name = "Disable AppsFlyer",
     description = "Skips AppsFlyer startup, initialization, event logging and the install referrer receiver.",
     default = true,
@@ -80,18 +99,40 @@ val disableAppsFlyerPatch = bytecodePatch(
             }) throw PatchException("Unexpected AppsFlyer attribution coroutine")
         attribution.addInstructions(0, "const/4 v0, 0x0\nreturn-object v0")
 
-        // UrlActivity and event reporters can still reach the SDK after startup.
-        val implementations = mutableListOf<String>()
-        classDefForEach { if (it.superclass == APPS_FLYER_LIB_CLASS) implementations += it.type }
-        val sdk = implementations.singleOrNull()
-            ?: throw PatchException("Expected one AppsFlyer implementation, found ${implementations.size}")
-        val methods = mutableClassDefBy(sdk).methods.filter { it.implementation != null }
+        // Avoid constructing the singleton on cold start, sign-in and direct URL opens.
+        val url = "Lru/yandex/music/url/ui/UrlActivity;"
+        requireMethod(if (isDecember) "Lila;" else "Ln99;", "invokeSuspend", "Ljava/lang/Object;", "Ljava/lang/Object;")
+            .skipAttribution(attribution)
+        val link = if (isDecember) requireMethod(url, "D", "Ljava/lang/Object;", "Lon50;", "Lsr8;")
+            else requireMethod(url, "C", "Ljava/lang/Object;", url, "Lt3y;", "Lin7;")
+        link.skipAttribution(attribution)
+        val open = requireMethod(url, "onCreate", "V", "Landroid/os/Bundle;")
+        val lookup = open.flyerLookup()
+        if (open.implementation!!.instructions[lookup + 2].methodReferenceOrNull()?.toString() !=
+            "$APPS_FLYER_LIB_CLASS->start(Landroid/content/Context;)V")
+            throw PatchException("Unexpected AppsFlyer URL initialization")
+        for (i in lookup + 2 downTo lookup) open.replaceInstruction(i, "nop")
+
+        val login = requireMethod(if (isDecember) "Lhpe;" else "Le6c;", "invokeSuspend",
+            "Ljava/lang/Object;", "Ljava/lang/Object;")
+        val event = login.flyerLookup()
+        val body = login.implementation!!.instructions
+        if (body[event + 2].opcode != Opcode.IGET_OBJECT || body[event + 3].stringReferenceOrNull() != "AF_Login" ||
+            body[event + 4].methodReferenceOrNull()?.toString() !=
+                "$APPS_FLYER_LIB_CLASS->logEvent(Landroid/content/Context;Ljava/lang/String;Ljava/util/Map;)V" ||
+            body[event + 5].stringReferenceOrNull() != "auto_login")
+            throw PatchException("Unexpected AppsFlyer login event")
+        for (i in event + 4 downTo event) login.replaceInstruction(i, "nop")
+
+        val sdk = mutableClassDefBy("Lcom/appsflyer/internal/AFa1zSDK;")
+        if (sdk.superclass != APPS_FLYER_LIB_CLASS) throw PatchException("Unexpected AppsFlyer implementation")
+        val methods = sdk.methods.filter { it.implementation != null }
         val init = methods.singleOrNull { it.name == "init" && it.returnType == APPS_FLYER_LIB_CLASS }
             ?: throw PatchException("Missing AppsFlyer init")
         init.addInstructions(0, "return-object p0")
-        for (name in listOf("start", "logEvent")) {
+        for ((name, count) in mapOf("start" to 3, "logEvent" to 2)) {
             val overloads = methods.filter { it.name == name && it.returnType == "V" }
-            if (overloads.isEmpty()) throw PatchException("Missing AppsFlyer $name")
+            if (overloads.size != count) throw PatchException("Unexpected AppsFlyer $name overloads")
             overloads.forEach { it.addInstructions(0, "return-void") }
             logger.info("AppsFlyer: disabled ${overloads.size} $name overloads")
         }

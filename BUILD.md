@@ -21,10 +21,12 @@ java -jar .work/morphe.jar list-patches --patches music-cleanup.mpp
 pwsh -File verify.ps1
 pwsh -File verify.ps1 -Mode STRIP_FAST
 pwsh -File verify.ps1 -PlusPrefetch
-pwsh -File verify.ps1 -Mode STRIP_FAST -PlusPrefetch -ShowCookieScreen
+pwsh -File verify.ps1 -Mode STRIP_FAST -PlusPrefetch -ShowCookieScreen -ShowFavoriteArtists
 ```
 
 Скрипт применяет стандартный набор с `--validate`, проверяет отчёт Morphe и читает ресурсы, манифест и выбранные инструкции DEX в готовых APK через `tests/VerifyMusic.java`. По умолчанию используется `FULL`. Флаг `-PlusPrefetch` добавляет необязательный патч предзагрузки Плюса. Флаг `-ShowCookieScreen` отключает скрытие окна cookie и проверяет исходную ветку запуска. Эти проверки не запускают приложение на Android.
+
+Флаг `-ShowFavoriteArtists` сохраняет исходную проверку объявления о любимых артистах. Тест отдельно проверяет, что общий фильтр промоокон не блокирует это объявление и окно cookie. При добавлении новой сборки проверьте имена и состав классов AppMetrica и AppsFlyer. В текущих версиях они совпадают.
 
 ## Выпуск версии
 
@@ -48,6 +50,6 @@ pwsh -File scripts/catalog.ps1 &&
 pwsh -File verify.ps1 &&
 pwsh -File verify.ps1 -Mode STRIP_FAST &&
 pwsh -File verify.ps1 -PlusPrefetch &&
-pwsh -File verify.ps1 -Mode STRIP_FAST -PlusPrefetch -ShowCookieScreen &&
+pwsh -File verify.ps1 -Mode STRIP_FAST -PlusPrefetch -ShowCookieScreen -ShowFavoriteArtists &&
 pwsh -File scripts/release.ps1
 ```

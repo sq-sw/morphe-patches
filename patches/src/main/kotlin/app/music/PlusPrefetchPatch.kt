@@ -1,16 +1,16 @@
 package app.music
 
 import app.morphe.patcher.extensions.InstructionExtensions.replaceInstruction
+import app.morphe.patcher.patch.patch
 import app.morphe.patcher.patch.PatchException
-import app.morphe.patcher.patch.bytecodePatch
 import app.shared.fieldReferenceOrNull
 import app.shared.methodReferenceOrNull
 import app.shared.stringReferenceOrNull
-import com.android.tools.smali.dexlib2.Opcode
 import com.android.tools.smali.dexlib2.iface.instruction.FiveRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
+import com.android.tools.smali.dexlib2.Opcode
 
-val plusPrefetchPatch = bytecodePatch(
+val plusPrefetchPatch = patch(
     name = "Prefetch Plus menu resources",
     description = "Enables the Plus SDK's resource cache. Uses extra data and storage. WebView falls back to normal loading for unfinished files.",
     default = false,

@@ -88,20 +88,10 @@ internal fun Element.removeUsesPermissions(vararg names: String): Int {
     return matches.size
 }
 
-internal fun Element.removeComponentDiscoveryRegistrarsWhere(predicate: (String) -> Boolean): Int {
-    var removed = 0
-
-    childrenNamed("service")
-        .filter { it.getAttribute("android:name") == "com.google.firebase.components.ComponentDiscoveryService" }
-        .forEach { discoveryService ->
-            val matches = discoveryService.childrenNamed("meta-data")
-                .filter { metaData ->
-                    val name = metaData.getAttribute("android:name")
-                    name.startsWith("com.google.firebase.components:") && predicate(name)
-                }
-            discoveryService.removeChildren(matches)
-            removed += matches.size
-        }
-
-    return removed
+internal fun Element.removeIntentQuery(action: String) {
+    childrenNamed("queries").forEach { queries ->
+        queries.removeChildren(queries.childrenNamed("intent").filter { intent ->
+            intent.childrenNamed("action").singleOrNull()?.getAttribute("android:name") == action
+        })
+    }
 }

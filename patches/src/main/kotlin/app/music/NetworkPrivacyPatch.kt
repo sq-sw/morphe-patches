@@ -2,17 +2,17 @@ package app.music
 
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
 import app.morphe.patcher.extensions.InstructionExtensions.replaceInstruction
-import app.morphe.patcher.patch.BytecodePatchContext
+import app.morphe.patcher.patch.mutableClassDefBy
+import app.morphe.patcher.patch.patch
 import app.morphe.patcher.patch.PatchException
-import app.morphe.patcher.patch.bytecodePatch
 import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod
 import app.shared.fieldReferenceOrNull
 import app.shared.methodReferenceOrNull
 import app.shared.stringReferenceOrNull
-import com.android.tools.smali.dexlib2.Opcode
 import com.android.tools.smali.dexlib2.iface.instruction.FiveRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.NarrowLiteralInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
+import com.android.tools.smali.dexlib2.Opcode
 
 private const val passport = "Lcom/yandex/passport/"
 private const val metrica = "Lio/appmetrica/analytics/"
@@ -37,7 +37,7 @@ private fun MutableMethod.redact(index: Int, type: String, value: String) {
     }
 }
 
-private fun BytecodePatchContext.stopNetworkProbes(dec: Boolean) {
+private fun stopNetworkProbes(dec: Boolean) {
     val continuation = if (dec) "Lsr8;" else "Lin7;"
     val network = "${passport}data/network/"
     val owner = network + if (dec) "d1;" else "y0;"
@@ -84,7 +84,7 @@ private fun BytecodePatchContext.stopNetworkProbes(dec: Boolean) {
     }
 }
 
-private fun BytecodePatchContext.limitTransports(dec: Boolean) {
+private fun limitTransports(dec: Boolean) {
     val owners = listOf("${passport}internal/sloth/e;", "${flyer}AFi1uSDK;", "${flyer}AFi1vSDK;",
         "Lru/kinopoisk/sdk/easylogin/internal/P6;") +
         if (dec) listOf("Lpf90;", "Lpx0;", "Lqpu;")
@@ -130,7 +130,7 @@ private fun BytecodePatchContext.limitTransports(dec: Boolean) {
     table.replaceInstruction(9, "nop")
 }
 
-val limitNetworkData = bytecodePatch(
+val limitNetworkData = patch(
     name = "Limit VPN and network data collection",
     description = "Stops known VPN probes and limits SIM, carrier, Wi-Fi and DNS reads. Servers still see the connection IP. May affect sign-in, region selection and network diagnostics.",
     default = true,

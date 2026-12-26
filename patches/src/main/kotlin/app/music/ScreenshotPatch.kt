@@ -2,20 +2,21 @@ package app.music
 
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
 import app.morphe.patcher.extensions.InstructionExtensions.replaceInstruction
+import app.morphe.patcher.patch.document
+import app.morphe.patcher.patch.mutableClassDefBy
+import app.morphe.patcher.patch.patch
 import app.morphe.patcher.patch.PatchException
-import app.morphe.patcher.patch.bytecodePatch
-import app.morphe.patcher.patch.resourcePatch
 import app.shared.childrenNamed
 import app.shared.methodReferenceOrNull
 import app.shared.removeChildren
 import app.shared.stringReferenceOrNull
-import com.android.tools.smali.dexlib2.Opcode
 import com.android.tools.smali.dexlib2.iface.instruction.NarrowLiteralInstruction
+import com.android.tools.smali.dexlib2.Opcode
 
 private const val capturePermission = "android.permission.DETECT_SCREEN_CAPTURE"
 private const val screenshotSdk = "Lio/appmetrica/analytics/screenshot/"
 
-private val removeCapturePermission = resourcePatch {
+private val removeCapturePermission = patch {
     execute {
         document("AndroidManifest.xml").use { document ->
             val root = document.documentElement
@@ -25,7 +26,7 @@ private val removeCapturePermission = resourcePatch {
     }
 }
 
-val disableScreenshotDetection = bytecodePatch(
+val disableScreenshotDetection = patch(
     name = "Disable screenshot detection",
     description = "Stops Music, stories, web chat and AppMetrica from listening for screenshots. Keeps manual sharing available.",
     default = true,

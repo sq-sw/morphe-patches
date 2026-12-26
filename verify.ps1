@@ -2,7 +2,8 @@ param(
     [string] $MorpheJar = '.work/morphe.jar',
     [ValidateSet('FULL', 'STRIP_FAST')] [string] $Mode = 'FULL',
     [switch] $PlusPrefetch,
-    [switch] $ShowCookieScreen
+    [switch] $ShowCookieScreen,
+    [switch] $ShowFavoriteArtists
 )
 
 $ErrorActionPreference = 'Stop'
@@ -14,9 +15,12 @@ try {
     $files = @()
     $prefetchName = 'Prefetch Plus menu resources'
     $cookieName = 'Hide cookie consent screen'
+    $favoriteName = 'Hide Favorite Artists announcement'
+    $expectedCount = 18 + [int]$PlusPrefetch.IsPresent - [int]$ShowCookieScreen.IsPresent - [int]$ShowFavoriteArtists.IsPresent
     $selection = @()
     if ($PlusPrefetch) { $selection = @('-e', $prefetchName) }
     if ($ShowCookieScreen) { $selection += @('-d', $cookieName) }
+    if ($ShowFavoriteArtists) { $selection += @('-d', $favoriteName) }
     foreach ($archive in $archives) {
         $base = Join-Path $output.FullName ($files.Count + 1).ToString()
         Write-Host "Checking $($archive.Name)"
@@ -25,7 +29,8 @@ try {
         if ($LASTEXITCODE) { throw "Patching failed, see $base.log" }
         $report = Get-Content -Raw -LiteralPath "$base.json" | ConvertFrom-Json
         if (!$report.success -or $report.packageName -ne 'ru.yandex.music' -or
-            $report.failedPatches.Count -or $report.appliedPatches.Count -ne (18 + [int]$PlusPrefetch.IsPresent - [int]$ShowCookieScreen.IsPresent) -or
+            $report.failedPatches.Count -or $report.appliedPatches.Count -ne $expectedCount -or
+            ($favoriteName -in $report.appliedPatches) -eq $ShowFavoriteArtists.IsPresent -or
             ($cookieName -in $report.appliedPatches) -eq $ShowCookieScreen.IsPresent -or
             'Limit VPN and network data collection' -notin $report.appliedPatches -or
             'Disable screenshot detection' -notin $report.appliedPatches -or
@@ -35,7 +40,8 @@ try {
         }
         $files += "$base.apk"
     }
-    & java "-DplusPrefetch=$($PlusPrefetch.IsPresent)" "-DshowCookieScreen=$($ShowCookieScreen.IsPresent)" -cp $MorpheJar tests/VerifyMusic.java @files
+    & java "-DplusPrefetch=$($PlusPrefetch.IsPresent)" "-DshowCookieScreen=$($ShowCookieScreen.IsPresent)" `
+        "-DshowFavoriteArtists=$($ShowFavoriteArtists.IsPresent)" -cp $MorpheJar tests/VerifyMusic.java @files
     if ($LASTEXITCODE) { throw "APK checks failed in $output" }
     Write-Host "Verified $($files.Count) archive(s). Results in $output"
 } finally {
