@@ -18,9 +18,11 @@ pwsh -File scripts/catalog.ps1
 java -jar .work/morphe.jar list-patches --patches music-cleanup.mpp
 pwsh -File verify.ps1
 pwsh -File verify.ps1 -Mode STRIP_FAST
+pwsh -File verify.ps1 -PlusPrefetch
+pwsh -File verify.ps1 -Mode STRIP_FAST -PlusPrefetch
 ```
 
-Скрипт применяет все патчи с `--validate`, проверяет отчёт Morphe и читает ресурсы, манифест и выбранные инструкции DEX в готовых APK через `tests/VerifyMusic.java`. По умолчанию используется `FULL`. Эти проверки не запускают приложение на Android.
+Скрипт применяет стандартный набор с `--validate`, проверяет отчёт Morphe и читает ресурсы, манифест и выбранные инструкции DEX в готовых APK через `tests/VerifyMusic.java`. По умолчанию используется `FULL`. Флаг `-PlusPrefetch` добавляет необязательный патч предзагрузки Плюса. Эти проверки не запускают приложение на Android.
 
 ## Выпуск версии
 
@@ -43,5 +45,7 @@ pwsh -File build.ps1 &&
 pwsh -File scripts/catalog.ps1 &&
 pwsh -File verify.ps1 &&
 pwsh -File verify.ps1 -Mode STRIP_FAST &&
+pwsh -File verify.ps1 -PlusPrefetch &&
+pwsh -File verify.ps1 -Mode STRIP_FAST -PlusPrefetch &&
 pwsh -File scripts/release.ps1
 ```

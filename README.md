@@ -1,7 +1,7 @@
 <div align="center">
   <img src="patches-bundle.png" width="104" alt="">
   <h1>Music Cleanup</h1>
-  <p>15 патчей для Яндекс Музыки на Android</p>
+  <p>17 патчей для Яндекс Музыки на Android</p>
   <a href="https://morphe.software/add-source?github=sq-sw/morphe-patches"><img src="https://img.shields.io/badge/Добавить_в_Morphe_Manager-FFE252?style=for-the-badge&labelColor=141624" alt="Добавить в Morphe Manager"></a>
   <a href="https://github.com/sq-sw/morphe-patches/releases/latest"><img src="https://img.shields.io/github/v/release/sq-sw/morphe-patches?label=MPP&style=for-the-badge&color=343957" alt="Скачать MPP"></a>
   <p><a href="PATCHES.md">Все патчи</a> · <a href="CHANGELOG.md">Что нового</a> · <a href="BUILD.md">Сборка и тесты</a></p>
@@ -14,7 +14,7 @@ Music Cleanup скрывает промоокна, истории и рекла�
 1. Установите [Morphe Manager](https://github.com/MorpheApp/morphe-manager/releases/latest) с Morphe Patcher 2.3.0 или новее. На телефоне нажмите **[Добавить источник](https://morphe.software/add-source?github=sq-sw/morphe-patches)** и подтвердите добавление. Через этот источник Manager сможет получать обновления.
 2. Выберите **Yandex Music** (`ru.yandex.music`). Скачайте подходящий архив из [каталога APKMirror](https://www.apkmirror.com/apk/direct-cursus-computer-systems-trading-llc/yandex-music/) или выберите имеющийся файл. **Если Manager открывает Google**, перейдите в каталог напрямую. Штатную ссылку выбирает сервер Morphe. Для перехода через «Use a helper app» есть [отдельный помощник](helper/README.md).
 3. Откройте в Manager целый APKM или APKS. Извлекать `base.apk` и устанавливать оригинал не нужно.
-4. По умолчанию включены все патчи. Для ручного выбора включите **Expert mode**. Если установлен Яндекс Маркет, оставьте **Fix install conflict with Yandex apps**. Для входа после переподписи оставьте **Use a separate Yandex ID account type**.
+4. По умолчанию включены 16 патчей, включая **Disable screenshot detection**. Для предзагрузки меню Плюса включите **Expert mode → Prefetch Plus menu resources**. Если установлен Яндекс Маркет, оставьте **Fix install conflict with Yandex apps**. Для входа после переподписи оставьте **Use a separate Yandex ID account type**.
 5. Соберите и установите приложение. Для обновления поверх предыдущей модификации нужен тот же ключ подписи. Если потребуется удаление, сначала сохраните локальные данные.
 
 <details>
@@ -43,6 +43,7 @@ https://raw.githubusercontent.com/sq-sw/morphe-patches/main/patches-bundle.json
 ## Перед установкой
 
 - Патчи промоокон могут скрыть и полезные уведомления Плюса. Показ конкретных кампаний зависит от аккаунта.
+- Предзагрузка Плюса по умолчанию выключена. Она расходует трафик и место в кэше даже без открытия меню. Баллы, категории и другие данные аккаунта по-прежнему загружаются с сервера.
 - Если плеер подхватывает локальную очередь раньше, чем приходит состояние с другого устройства, отключите **Limit queue restore delay** при сборке.
 - После паузы системная карточка плеера может исчезнуть. Чтобы сохранить возобновление из карточки, отключите **Disable media card restoration**.
 - Проверены применение патчей, манифест и код APK в режимах FULL и STRIP_FAST. Подробности и ограничения собраны в [описании патчей](PATCHES.md).

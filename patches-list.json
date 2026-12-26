@@ -1,5 +1,5 @@
 {
-    "version": "1.1.1",
+    "version": "1.1.2",
     "patches": [
         {
             "name": "Disable AppsFlyer",
@@ -188,6 +188,52 @@
         {
             "name": "Disable media card restoration",
             "description": "Disables Media3 playback resumption and removes the media notification after playback pauses and the foreground grace period ends.",
+            "default": true,
+            "category": null,
+            "dependencies": [],
+            "compatiblePackages": [
+                {
+                    "packageName": "ru.yandex.music",
+                    "name": "Yandex Music",
+                    "description": null,
+                    "apkFileType": "APKM",
+                    "appIconColor": "#FFCC00",
+                    "signatures": [
+                        "aca405ded8b25cb2e8c6da69425d2b4307d087c1276fc06ad5942731ccc51dba"
+                    ],
+                    "targets": [
+                        {
+                            "version": "2026.12.2 #177gpr",
+                            "versionCodes": {
+                                "ARM64_V8A": 24026621,
+                                "ARMEABI_V7A": 24026621,
+                                "X86_64": 24026621,
+                                "X86": 24026621
+                            },
+                            "isExperimental": false,
+                            "minSdk": 29,
+                            "description": "APKMirror · APKM · arm64 480–640 dpi (Android 10+) / universal 120–480 dpi (Android 12L+)"
+                        },
+                        {
+                            "version": "2026.11.2 #172gpr",
+                            "versionCodes": {
+                                "ARM64_V8A": 24026571,
+                                "ARMEABI_V7A": 24026571,
+                                "X86_64": 24026571,
+                                "X86": 24026571
+                            },
+                            "isExperimental": false,
+                            "minSdk": 24,
+                            "description": "APKS · Android 7+"
+                        }
+                    ]
+                }
+            ],
+            "options": []
+        },
+        {
+            "name": "Disable screenshot detection",
+            "description": "Stops Music, stories, web chat and AppMetrica from listening for screenshots. Keeps manual sharing available.",
             "default": true,
             "category": null,
             "dependencies": [],
@@ -557,6 +603,52 @@
             "name": "Limit queue restore delay",
             "description": "Waits at most 750 ms for cross-device sync before trying the saved local queue. Affects My Wave and the mini-player.",
             "default": true,
+            "category": null,
+            "dependencies": [],
+            "compatiblePackages": [
+                {
+                    "packageName": "ru.yandex.music",
+                    "name": "Yandex Music",
+                    "description": null,
+                    "apkFileType": "APKM",
+                    "appIconColor": "#FFCC00",
+                    "signatures": [
+                        "aca405ded8b25cb2e8c6da69425d2b4307d087c1276fc06ad5942731ccc51dba"
+                    ],
+                    "targets": [
+                        {
+                            "version": "2026.12.2 #177gpr",
+                            "versionCodes": {
+                                "ARM64_V8A": 24026621,
+                                "ARMEABI_V7A": 24026621,
+                                "X86_64": 24026621,
+                                "X86": 24026621
+                            },
+                            "isExperimental": false,
+                            "minSdk": 29,
+                            "description": "APKMirror · APKM · arm64 480–640 dpi (Android 10+) / universal 120–480 dpi (Android 12L+)"
+                        },
+                        {
+                            "version": "2026.11.2 #172gpr",
+                            "versionCodes": {
+                                "ARM64_V8A": 24026571,
+                                "ARMEABI_V7A": 24026571,
+                                "X86_64": 24026571,
+                                "X86": 24026571
+                            },
+                            "isExperimental": false,
+                            "minSdk": 24,
+                            "description": "APKS · Android 7+"
+                        }
+                    ]
+                }
+            ],
+            "options": []
+        },
+        {
+            "name": "Prefetch Plus menu resources",
+            "description": "Enables the Plus SDK's resource cache. Uses extra data and storage. WebView falls back to normal loading for unfinished files.",
+            "default": false,
             "category": null,
             "dependencies": [],
             "compatiblePackages": [

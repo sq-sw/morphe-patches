@@ -8,7 +8,7 @@ import java.util.*;
 
 import static com.android.tools.smali.dexlib2.Opcode.*;
 
-// Independent readback of the rebuilt APK. Run with the default patch selection.
+// Independent readback of the rebuilt APK, with optional Plus prefetch.
 class VerifyMusic {
     static void check(boolean ok, String message) {
         if (!ok) throw new AssertionError(message);
@@ -36,6 +36,9 @@ class VerifyMusic {
             check(december || manifest.getVersionCode() == 24026571, "Unexpected build code");
             var root = manifest.getManifestElement();
             var permissions = names(root, "uses-permission");
+            check(!permissions.contains("android.permission.DETECT_SCREEN_CAPTURE") &&
+                !names(root, "uses-permission-sdk-23").contains("android.permission.DETECT_SCREEN_CAPTURE"),
+                "Screenshot permission still present");
             check(permissions.contains("com.yandex.permission.READ_CREDENTIALS"), "Permission request missing");
             check(!names(root, "permission").contains("com.yandex.permission.READ_CREDENTIALS"), "Duplicate declaration");
             check(Collections.disjoint(permissions, Set.of("com.google.android.gms.permission.AD_ID",
@@ -54,8 +57,18 @@ class VerifyMusic {
         String render = december ? "Lckv;->m" : "Lqsn;->p";
         String tabs = december ? "Lcom/yandex/music/design/components/bottomtabs/MusicBottomTabsView;->x" : "Lzvk;->x";
         String tabFlow = december ? "Ljkl;->emit" : "Lp3k;->emit";
+        String bridge = december ? "Ldc80;->invoke" : "Ldg00;->invoke";
+        String activation = "Lio/appmetrica/analytics/screenshot/internal/ScreenshotClientModuleEntryPoint;->onActivated";
+        String update = "Lio/appmetrica/analytics/screenshot/impl/V;->a";
+        String prefetch = december ? "Lmzv;->g" : "Lcom/yandex/plus/home/api/prefetch/k;->h";
+        String lookup = december ? "Lmzv;->f" : "Lcom/yandex/plus/home/api/prefetch/k;->g";
+        boolean enabled = Boolean.getBoolean("plusPrefetch");
+        var listeners = new HashSet<>(december ? List.of("Lnps;", "Lfb;", "Lp730;", "Lh2z;")
+            : List.of("Ly5o;", "Lpb;", "Ly3w;", "Lids;"));
+        listeners.add("Lio/appmetrica/analytics/screenshot/impl/c;");
         var required = new HashSet<>(List.of("Lru/yandex/music/cards/CardsActivity;->onCreate",
             mapper, autoplay, fallback, render, tabs, tabFlow,
+            bridge, activation, update, prefetch, lookup,
             "Lru/yandex/video/m3/ott/data/dto/VhVideoData;->getShouldUseOttTracking",
             december ? "Lr1b;-><init>" : "Lmm9;-><init>",
             december ? "Ldc7;-><init>" : "Lmj6;-><init>",
@@ -69,10 +82,15 @@ class VerifyMusic {
                 String type = cls.getType();
                 boolean af = "Lcom/appsflyer/AppsFlyerLib;".equals(cls.getSuperclass());
                 boolean tracker = type.equals("Lcom/yandex/metrica/push/YandexMetricaPushTracker;");
-                if (!af && !tracker && required.stream().noneMatch(k -> k.startsWith(type + "->"))) continue;
+                boolean listener = listeners.remove(type);
+                if (!listener && !af && !tracker && required.stream().noneMatch(k -> k.startsWith(type + "->"))) continue;
                 for (var method : cls.getMethods()) {
                     String name = method.getName(), id = type + "->" + name;
                     if (method.getImplementation() == null) continue;
+                    if (listener) {
+                        for (var instruction : method.getImplementation().getInstructions())
+                            check(!ref(instruction).contains("registerScreenCaptureCallback("), id);
+                    }
                     if (af && Set.of("start", "init", "logEvent").contains(name)) {
                         var first = method.getImplementation().getInstructions().iterator().next();
                         check(first.getOpcode() == (name.equals("init") ? RETURN_OBJECT : RETURN_VOID), id);
@@ -86,6 +104,32 @@ class VerifyMusic {
                     var code = new ArrayList<Instruction>();
                     method.getImplementation().getInstructions().forEach(code::add);
                     var refs = code.stream().map(VerifyMusic::ref).toList();
+                    if (id.equals(activation) || id.equals(update)) {
+                        check(code.get(0).getOpcode() == RETURN_VOID, id);
+                        continue;
+                    }
+                    if (id.equals(bridge)) {
+                        int permission = refs.indexOf("android.permission.DETECT_SCREEN_CAPTURE");
+                        check(permission >= 6 && code.get(permission - 6).getOpcode() == NOP &&
+                            code.get(permission - 5).getOpcode() == GOTO, id);
+                        continue;
+                    }
+                    if (id.equals(prefetch) || id.equals(lookup)) {
+                        int flag = refs.indexOf(december ? "Ll3v;->l:Lpqf;" :
+                            "Lcom/yandex/plus/home/featureflags/f;->l:Lcom/yandex/plus/core/featureflags/i;");
+                        check(flag >= 0, id);
+                        var result = code.get(flag + 2);
+                        check(enabled ? result instanceof NarrowLiteralInstruction value && value.getNarrowLiteral() == 1
+                            : result.getOpcode() == MOVE_RESULT, "Plus flag " + id);
+                        if (id.equals(lookup)) {
+                            int saved = refs.indexOf(december ? "Lezv;" : "Lcom/yandex/plus/home/api/prefetch/c;");
+                            check(enabled ? saved >= 2 && code.get(saved).getOpcode() == INSTANCE_OF &&
+                                refs.get(saved - 2).equals("Ljava/util/Map;->get(Ljava/lang/Object;)Ljava/lang/Object;") &&
+                                code.get(saved + 2).getOpcode() == IF_NEZ :
+                                refs.contains("Ljava/util/Set;->contains(Ljava/lang/Object;)Z"), "Plus file lookup");
+                        }
+                        continue;
+                    }
                     if (id.equals(mapper)) {
                         check(refs.get(0).equals(type + "->a:Ljava/lang/String;") &&
                             refs.contains(type + "->j:Ljava/lang/String;"), "Special DTO must load normally");
@@ -159,6 +203,7 @@ class VerifyMusic {
             }
         }
         check(required.isEmpty(), "Missing methods " + required);
+        check(listeners.isEmpty(), "Missing listener classes " + listeners);
         check(appsFlyer == 6 && push == 54, "Unexpected tracker method counts " + appsFlyer + "/" + push);
     }
 
