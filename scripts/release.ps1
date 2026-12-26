@@ -10,6 +10,7 @@ if (Test-Path patches-bundle.json) {
     if ($previous -eq $version) { return }
 }
 
+if (!$env:GITHUB_REPOSITORY) { throw 'Set GITHUB_REPOSITORY to owner/repository before publishing.' }
 $tag = "v$version"
 $asset = "patches-$version.mpp"
 $commit = git rev-parse HEAD
@@ -36,5 +37,9 @@ if ($info.download_url -ne "https://github.com/$env:GITHUB_REPOSITORY/releases/d
 }
 ($info | ConvertTo-Json).Replace("`r`n", "`n") + "`n" | Set-Content -NoNewline patches-bundle.json
 git add -- patches-bundle.json patches-list.json
-git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m "chore: publish Music Cleanup $tag catalog"
+$author = @()
+if ($env:GITHUB_ACTIONS -eq 'true') {
+    $author = @('-c', 'user.name=github-actions[bot]', '-c', 'user.email=41898282+github-actions[bot]@users.noreply.github.com')
+}
+git @author commit -m "chore: publish Music Cleanup $tag catalog"
 git push origin HEAD:main

@@ -29,3 +29,19 @@ pwsh -File verify.ps1 -Mode STRIP_FAST
 3. После слияния в `main` [GitHub Actions](.github/workflows/release.yml) публикует новый релиз с файлом `patches-X.Y.Z.mpp` и записывает `patches-bundle.json` и `patches-list.json` в репозиторий. Эти два файла обновляет бот. Изменения без повышения версии не создают релиз.
 
 Для повторного запуска после сбоя используйте **Actions → Build and release → Run workflow** на ветке `main`.
+
+### Если GitHub Actions недоступен
+
+Выпустить версию можно из локального клона через [GitHub CLI](https://cli.github.com/). Потребуются авторизация `gh`, права на публикацию релизов и push в `main`. Убедитесь, что исходники новой версии уже отправлены в `main`, локальная ветка синхронизирована и параллельный выпуск в Actions не выполняется.
+
+Из корня проекта выполните команды ниже. Последняя команда создаёт публичный релиз и отправляет метаданные в `main`. Уже опубликованная версия останется без изменений.
+
+```powershell
+$env:GITHUB_REPOSITORY = 'sq-sw/morphe-patches'
+pwsh -File scripts/dependencies.ps1 &&
+pwsh -File build.ps1 &&
+pwsh -File scripts/catalog.ps1 &&
+pwsh -File verify.ps1 &&
+pwsh -File verify.ps1 -Mode STRIP_FAST &&
+pwsh -File scripts/release.ps1
+```
