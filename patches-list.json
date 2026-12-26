@@ -1,5 +1,5 @@
 {
-    "version": "1.1.4",
+    "version": "1.1.5",
     "patches": [
         {
             "name": "Disable AppsFlyer",
@@ -294,6 +294,35 @@
         {
             "name": "Hide ads in What to listen to",
             "description": "Removes promotional banner blocks and skips Special and Featured cards carrying an ad disclaimer.",
+            "default": true,
+            "category": null,
+            "dependencies": [],
+            "compatiblePackages": [
+                {
+                    "packageName": "ru.yandex.music",
+                    "name": "Yandex Music",
+                    "description": null,
+                    "apkFileType": "APKM",
+                    "appIconColor": "#FFCC00",
+                    "signatures": [
+                        "aca405ded8b25cb2e8c6da69425d2b4307d087c1276fc06ad5942731ccc51dba"
+                    ],
+                    "targets": [
+                        {
+                            "version": null,
+                            "versionCodes": {},
+                            "isExperimental": false,
+                            "minSdk": null,
+                            "description": null
+                        }
+                    ]
+                }
+            ],
+            "options": []
+        },
+        {
+            "name": "Hide cookie consent screen",
+            "description": "Skips the Music welcome screen without accepting or declining cookies. Does not block cookies or change saved consent.",
             "default": true,
             "category": null,
             "dependencies": [],
