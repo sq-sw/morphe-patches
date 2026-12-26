@@ -1,7 +1,8 @@
 param(
     [string] $MorpheJar = '.work/morphe.jar',
     [ValidateSet('FULL', 'STRIP_FAST')] [string] $Mode = 'FULL',
-    [switch] $PlusPrefetch
+    [switch] $PlusPrefetch,
+    [switch] $ShowCookieScreen
 )
 
 $ErrorActionPreference = 'Stop'
@@ -12,8 +13,10 @@ try {
     $output = New-Item -ItemType Directory -Path ".work/check-$Mode-$([guid]::NewGuid())"
     $files = @()
     $prefetchName = 'Prefetch Plus menu resources'
+    $cookieName = 'Hide cookie consent screen'
     $selection = @()
     if ($PlusPrefetch) { $selection = @('-e', $prefetchName) }
+    if ($ShowCookieScreen) { $selection += @('-d', $cookieName) }
     foreach ($archive in $archives) {
         $base = Join-Path $output.FullName ($files.Count + 1).ToString()
         Write-Host "Checking $($archive.Name)"
@@ -22,7 +25,8 @@ try {
         if ($LASTEXITCODE) { throw "Patching failed, see $base.log" }
         $report = Get-Content -Raw -LiteralPath "$base.json" | ConvertFrom-Json
         if (!$report.success -or $report.packageName -ne 'ru.yandex.music' -or
-            $report.failedPatches.Count -or $report.appliedPatches.Count -ne (17 + [int]$PlusPrefetch.IsPresent) -or
+            $report.failedPatches.Count -or $report.appliedPatches.Count -ne (18 + [int]$PlusPrefetch.IsPresent - [int]$ShowCookieScreen.IsPresent) -or
+            ($cookieName -in $report.appliedPatches) -eq $ShowCookieScreen.IsPresent -or
             'Limit VPN and network data collection' -notin $report.appliedPatches -or
             'Disable screenshot detection' -notin $report.appliedPatches -or
             ($prefetchName -in $report.appliedPatches) -ne $PlusPrefetch.IsPresent -or
@@ -31,7 +35,7 @@ try {
         }
         $files += "$base.apk"
     }
-    & java "-DplusPrefetch=$($PlusPrefetch.IsPresent)" -cp $MorpheJar tests/VerifyMusic.java @files
+    & java "-DplusPrefetch=$($PlusPrefetch.IsPresent)" "-DshowCookieScreen=$($ShowCookieScreen.IsPresent)" -cp $MorpheJar tests/VerifyMusic.java @files
     if ($LASTEXITCODE) { throw "APK checks failed in $output" }
     Write-Host "Verified $($files.Count) archive(s). Results in $output"
 } finally {

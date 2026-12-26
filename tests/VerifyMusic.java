@@ -9,7 +9,7 @@ import java.util.*;
 
 import static com.android.tools.smali.dexlib2.Opcode.*;
 
-// Independent readback of the rebuilt APK, with optional Plus prefetch.
+// Independent readback of the rebuilt APK.
 class VerifyMusic {
     static void check(boolean ok, String message) {
         if (!ok) throw new AssertionError(message);
@@ -127,7 +127,8 @@ class VerifyMusic {
         var listeners = new HashSet<>(december ? List.of("Lnps;", "Lfb;", "Lp730;", "Lh2z;")
             : List.of("Ly5o;", "Lpb;", "Ly3w;", "Lids;"));
         listeners.add("Lio/appmetrica/analytics/screenshot/impl/c;");
-        var required = new HashSet<>(List.of("Lru/yandex/music/cards/CardsActivity;->onCreate",
+        String mainCreate = "Lru/yandex/music/main/MainScreenActivity;->onCreate";
+        var required = new HashSet<>(List.of(mainCreate, "Lru/yandex/music/cards/CardsActivity;->onCreate",
             mapper, autoplay, fallback, render, tabs, tabFlow,
             bridge, activation, update, prefetch, lookup,
             "Lru/yandex/video/m3/ott/data/dto/VhVideoData;->getShouldUseOttTracking",
@@ -174,6 +175,19 @@ class VerifyMusic {
                     var code = new ArrayList<Instruction>();
                     method.getImplementation().getInstructions().forEach(code::add);
                     var refs = code.stream().map(VerifyMusic::ref).toList();
+                    if (id.equals(mainCreate)) {
+                        int gate = refs.indexOf(december ? "Lok30;->a(Lmk30;)Z" : "Ludw;->a(Lsdw;)Z");
+                        int branch = gate + (december ? 2 : 3);
+                        int screen = refs.indexOf("Lru/yandex/music/gdpr/GdprScreenActivity;");
+                        check(gate > 0 && refs.get(gate - 1).equals(december ? "Lmk30;->c:Lmk30;" : "Lsdw;->c:Lsdw;") &&
+                            code.get(branch).getOpcode() == (Boolean.getBoolean("showCookieScreen") ? IF_NEZ : NOP) &&
+                            code.get(branch + 1).getOpcode() == MOVE && code.get(branch + 2).getOpcode() == GOTO &&
+                            screen > branch && code.get(screen - 2).getOpcode() == IF_EQZ &&
+                            ((TwoRegisterInstruction) code.get(branch + 1)).getRegisterA() ==
+                                ((OneRegisterInstruction) code.get(screen - 2)).getRegisterA() &&
+                            refs.contains("com.yandex.passport.ACTION_LOGIN_RESULT"), "Cookie gate and login route");
+                        continue;
+                    }
                     if (id.equals(activation) || id.equals(update)) {
                         check(code.get(0).getOpcode() == RETURN_VOID, id);
                         continue;
