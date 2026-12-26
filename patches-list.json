@@ -1,5 +1,5 @@
 {
-    "version": "1.1.5",
+    "version": "1.1.6",
     "patches": [
         {
             "name": "Disable AppsFlyer",
@@ -61,7 +61,7 @@
         },
         {
             "name": "Disable analytics libraries",
-            "description": "Disables runtime analytics tracking calls and initializers (AppMetrica, MyTracker, Firebase).",
+            "description": "Limits AppMetrica reporting, location and ad identifier tracking. Suppresses push analytics without removing notification actions.",
             "default": true,
             "category": null,
             "dependencies": [],
@@ -90,7 +90,7 @@
         },
         {
             "name": "Disable analytics manifest components",
-            "description": "Disables analytics and tracking components and metadata in AndroidManifest.xml.",
+            "description": "Removes advertising permissions and tracker queries, disables AppMetrica services and Firebase collection, and keeps push handlers.",
             "default": true,
             "category": null,
             "dependencies": [],
