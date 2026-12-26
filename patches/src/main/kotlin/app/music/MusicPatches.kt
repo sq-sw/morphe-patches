@@ -8,7 +8,6 @@ import app.morphe.patcher.patch.PatchException
 import app.morphe.patcher.patch.bytecodePatch
 import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod
 import app.morphe.patcher.util.smali.ExternalLabel
-import app.shared.fieldReferenceOrNull
 import app.shared.methodReferenceOrNull
 import app.shared.stringReferenceOrNull
 import com.android.tools.smali.dexlib2.Opcode
@@ -39,40 +38,6 @@ val disableLaunchPromotionPatch = bytecodePatch(
             throw PatchException("Dynamic splash attachment was not found")
         }
         controller.addInstructions(0, "return-void")
-    }
-}
-
-val hideConcertsTabPatch = bytecodePatch(
-    name = "Hide Concerts tab",
-    description = "Removes Concerts from both layouts of the bottom navigation.",
-    default = true,
-) {
-    compatibleWith(MUSIC_COMPATIBILITY)
-    execute {
-        val tabClass = if (isDecember) "Lcom/yandex/music/design/components/bottomtabs/MusicBottomTabsView;" else "Lzvk;"
-        val concert = if (isDecember) "Lpo4;->i:Lpo4;" else "La74;->i:La74;"
-        val feature = if (isDecember) "Lza8;" else "Lja7;"
-        val enabled = if (isDecember) "Le8a;->e()Z" else "Liy8;->a()Z"
-        val tabs = requireMethod(tabClass, "x", "V")
-        val feed = requireMethod(if (isDecember) "Ljkl;" else "Lp3k;", "emit", "Ljava/lang/Object;", "Ljava/lang/Object;", "Lkotlin/coroutines/Continuation;")
-        for ((method, expectedCount) in listOf(tabs to 1, feed to 2)) {
-            val instructions = method.implementation!!.instructions
-            val concertGates = instructions.indices.filter { index ->
-                instructions[index].fieldReferenceOrNull()?.toString() == concert &&
-                    index >= 4 &&
-                    instructions[index - 1].opcode == Opcode.IF_EQZ &&
-                    instructions[index - 2].opcode == Opcode.MOVE_RESULT &&
-                    instructions[index - 3].methodReferenceOrNull()?.toString() == enabled &&
-                    (instructions[index - 4] as? ReferenceInstruction)?.reference?.toString() == feature
-            }
-            if (concertGates.size != expectedCount) {
-                throw PatchException("Expected $expectedCount Concerts feature checks in ${method.definingClass}, found ${concertGates.size}")
-            }
-            for (index in concertGates) {
-                val register = (instructions[index - 2] as OneRegisterInstruction).registerA
-                method.replaceInstruction(index - 2, "const/16 v$register, 0x0")
-            }
-        }
     }
 }
 

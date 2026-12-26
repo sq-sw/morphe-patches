@@ -10,6 +10,8 @@ import app.shared.fieldReferenceOrNull
 import app.shared.methodReferenceOrNull
 import app.shared.stringReferenceOrNull
 import com.android.tools.smali.dexlib2.Opcode
+import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
+import com.android.tools.smali.dexlib2.iface.instruction.TwoRegisterInstruction
 
 val hideFeedAdsPatch = bytecodePatch(
     name = "Hide ads in What to listen to",
@@ -33,35 +35,45 @@ val hideFeedAdsPatch = bytecodePatch(
             registry.replaceInstruction(registration, "nop")
         }
 
-        // Both mappers already use null for cards the feed should omit.
-        val cards = if (isDecember) listOf(
-            Triple("Lks10;", "Lrs10;", "j"),
-            Triple("Lesf;", "Ltrf;", "g"),
-        ) else listOf(
-            Triple("Llvu;", "Lsvu;", "j"),
-            Triple("Lyvd;", "Lovd;", "g"),
-        )
-        for ((owner, result, disclaimerField) in cards) {
-            val mapper = requireMethod(owner, "a", result, "Landroid/content/Context;")
-            val original = mapper.implementation!!.instructions
-            val field = "$owner->$disclaimerField:Ljava/lang/String;"
-            if (original.none { it.fieldReferenceOrNull()?.toString() == field }) {
-                throw PatchException("Ad disclaimer field was not found in $owner")
-            }
-            mapper.addInstructionsWithLabels(
-                0,
-                """
-                    iget-object v0, p0, $field
-                    if-eqz v0, :original
-                    invoke-virtual {v0}, Ljava/lang/String;->isEmpty()Z
-                    move-result v0
-                    if-nez v0, :original
-                    const/4 v0, 0x0
-                    return-object v0
-                """.trimIndent(),
-                ExternalLabel("original", original[0]),
-            )
+        // A null Special DTO maps to an error and a permanent skeleton. Allow the
+        // success state, then omit only the ad content before opening its Compose group.
+        val special = if (isDecember) "Lrs10;" else "Lsvu;"
+        val render = if (isDecember) requireMethod("Lckv;", "m", "V", special, "Lms10;", "Ls1o;", "Lio7;", "I")
+            else requireMethod("Lqsn;", "p", "V", special, "Lnvu;", "Lypk;", "Llv6;", "I")
+        val code = render.implementation!!.instructions
+        val field = "$special->l:Ljava/lang/String;"
+        val model = requireMethod(special, "toString", "Ljava/lang/String;").implementation!!.instructions
+        val label = model.indexOfFirst { it.stringReferenceOrNull() == ", advDisclaimer=" }
+        if (label < 0 || model.getOrNull(label + 2)?.fieldReferenceOrNull()?.toString() != field ||
+            code[0].opcode != Opcode.MOVE_OBJECT_FROM16 || (code[0] as TwoRegisterInstruction).registerA != 1) {
+            throw PatchException("Unexpected Special block UI data")
         }
+        render.addInstructionsWithLabels(1, """
+            iget-object v0, v1, $field
+            if-eqz v0, :original
+            invoke-virtual {v0}, Ljava/lang/String;->isEmpty()Z
+            move-result v0
+            if-nez v0, :original
+            return-void
+        """.trimIndent(), ExternalLabel("original", code[1]))
+
+        // Featured is a list. Filter individual items before the pager computes its size.
+        val owner = if (isDecember) "Lesf;" else "Lyvd;"
+        val mapper = requireMethod(owner, "a", if (isDecember) "Ltrf;" else "Lovd;", "Landroid/content/Context;")
+        val original = mapper.implementation!!.instructions
+        val disclaimer = "$owner->g:Ljava/lang/String;"
+        if (original.none { it.fieldReferenceOrNull()?.toString() == disclaimer }) {
+            throw PatchException("Featured ad disclaimer was not found")
+        }
+        mapper.addInstructionsWithLabels(0, """
+            iget-object v0, p0, $disclaimer
+            if-eqz v0, :original
+            invoke-virtual {v0}, Ljava/lang/String;->isEmpty()Z
+            move-result v0
+            if-nez v0, :original
+            const/4 v0, 0x0
+            return-object v0
+        """.trimIndent(), ExternalLabel("original", original[0]))
     }
 }
 
@@ -111,8 +123,7 @@ val hidePromotionalPopupsPatch = bytecodePatch(
             ExternalLabel("original", onboardingInstructions[0]),
         )
 
-        // Both startup paths register the same anchors. Omitting them makes the normal
-        // no-anchor path complete the launch gate before the network/cache wait.
+        // Both startup paths register the same anchors.
         val registries = if (isDecember) listOf("Ldc7;" to "<init>", "Lyc90;" to "y")
             else listOf("Lmj6;" to "<init>", "Lkz7;" to "M")
         val anchorType = if (isDecember) "Lcom/yandex/music/shared/bdui/trigger/ui/api/data/CommunicationTriggerAnchor;"
@@ -139,6 +150,21 @@ val hidePromotionalPopupsPatch = bytecodePatch(
                 method.replaceInstruction(call, "nop")
             }
         }
+
+        // Autoplay also checks an experiment independent of the anchor registry.
+        // Use its normal screens-closed path when this patch removes music-launch.
+        val autoplay = if (isDecember) requireMethod("Lp93;", "a", "Ljava/lang/Object;", "Lsr8;")
+            else requireMethod("La13;", "a", "Ljava/lang/Object;", "Lin7;")
+        val gate = autoplay.implementation!!.instructions
+        val wait = gate.indexOfFirst { it.stringReferenceOrNull() == "waiting for music-launch anchor processing to finish" }
+        val check = if (isDecember) "Ly9p;->p()Z" else "Ls6i;->j()Z"
+        if (wait < 3 || gate[wait - 3].methodReferenceOrNull()?.toString() != check ||
+            gate[wait - 2].opcode != Opcode.MOVE_RESULT || gate[wait - 1].opcode != Opcode.IF_EQZ ||
+            gate.none { it.stringReferenceOrNull() == "waiting for screens to close" }) {
+            throw PatchException("Missing autoplay launch gate")
+        }
+        val gateResult = (gate[wait - 2] as OneRegisterInstruction).registerA
+        autoplay.replaceInstruction(wait - 2, "const/16 v$gateResult, 0x0")
     }
 }
 

@@ -48,7 +48,14 @@ class VerifyMusic {
         }
 
         var dex = DexFileFactory.loadDexContainer(file, Opcodes.getDefault());
+        String mapper = december ? "Lks10;->a" : "Llvu;->a";
+        String autoplay = december ? "Lp93;->a" : "La13;->a";
+        String fallback = december ? "Lv7j;->t" : "Lyyo;->invokeSuspend";
+        String render = december ? "Lckv;->m" : "Lqsn;->p";
+        String tabs = december ? "Lcom/yandex/music/design/components/bottomtabs/MusicBottomTabsView;->x" : "Lzvk;->x";
+        String tabFlow = december ? "Ljkl;->emit" : "Lp3k;->emit";
         var required = new HashSet<>(List.of("Lru/yandex/music/cards/CardsActivity;->onCreate",
+            mapper, autoplay, fallback, render, tabs, tabFlow,
             "Lru/yandex/video/m3/ott/data/dto/VhVideoData;->getShouldUseOttTracking",
             december ? "Lr1b;-><init>" : "Lmm9;-><init>",
             december ? "Ldc7;-><init>" : "Lmj6;-><init>",
@@ -78,6 +85,49 @@ class VerifyMusic {
                     if (!required.remove(id)) continue;
                     var code = new ArrayList<Instruction>();
                     method.getImplementation().getInstructions().forEach(code::add);
+                    var refs = code.stream().map(VerifyMusic::ref).toList();
+                    if (id.equals(mapper)) {
+                        check(refs.get(0).equals(type + "->a:Ljava/lang/String;") &&
+                            refs.contains(type + "->j:Ljava/lang/String;"), "Special DTO must load normally");
+                        continue;
+                    }
+                    if (id.equals(render)) {
+                        check(refs.get(1).equals((december ? "Lrs10;" : "Lsvu;") + "->l:Ljava/lang/String;") &&
+                            code.get(2).getOpcode() == IF_EQZ && refs.get(3).equals("Ljava/lang/String;->isEmpty()Z") &&
+                            code.get(5).getOpcode() == IF_NEZ && code.get(6).getOpcode() == RETURN_VOID, id);
+                        for (int branch : new int[]{2, 5}) {
+                            int offset = code.subList(branch, 7).stream().mapToInt(Instruction::getCodeUnits).sum();
+                            check(((OffsetInstruction) code.get(branch)).getCodeOffset() == offset, "Normal card must render");
+                        }
+                        continue;
+                    }
+                    if (id.equals(tabs) || id.equals(tabFlow)) {
+                        int gates = 0;
+                        for (int i = 3; i < code.size(); i++) {
+                            if (refs.get(i).equals(december ? "Lpo4;->i:Lpo4;" : "La74;->i:La74;") &&
+                                refs.get(i - 3).equals(december ? "Le8a;->e()Z" : "Liy8;->a()Z") &&
+                                code.get(i - 2).getOpcode() == MOVE_RESULT && code.get(i - 1).getOpcode() == IF_EQZ) gates++;
+                        }
+                        check(gates == (id.equals(tabs) ? 1 : 2), "Original Concerts checks in " + id);
+                        continue;
+                    }
+                    if (id.equals(autoplay)) {
+                        int wait = refs.indexOf("waiting for music-launch anchor processing to finish");
+                        check(wait >= 2 && code.get(wait - 2) instanceof NarrowLiteralInstruction zero &&
+                            zero.getNarrowLiteral() == 0 && code.get(wait - 1).getOpcode() == IF_EQZ &&
+                            refs.contains("waiting for screens to close"), "Autoplay launch wait");
+                        continue;
+                    }
+                    if (id.equals(fallback)) {
+                        int start = refs.indexOf(december ? "Lv7x;->b()J" : "Lapq;->b()J");
+                        int delay = start + (december ? 8 : 7);
+                        check(start >= 0 && code.get(start + 4) instanceof WideLiteralInstruction limit &&
+                            limit.getWideLiteral() == 750 && refs.get(start + 5).equals("Ljava/lang/Math;->min(JJ)J") &&
+                            code.get(start + 6).getOpcode() == MOVE_RESULT_WIDE &&
+                            refs.get(delay).startsWith(december ? "Lk59;->Q(J" : "Lao0;->t(J") &&
+                            refs.get(delay + 8).startsWith(december ? "Ld8x;->b(" : "Lipq;->c("), "Queue fallback");
+                        continue;
+                    }
                     switch (name) {
                         case "onCreate" -> check(code.get(0).getOpcode() == INVOKE_SUPER &&
                             ref(code.get(1)).endsWith("->finish()V") && code.get(2).getOpcode() == RETURN_VOID, id);

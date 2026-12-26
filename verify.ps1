@@ -18,7 +18,8 @@ try {
         if ($LASTEXITCODE) { throw "Patching failed, see $base.log" }
         $report = Get-Content -Raw -LiteralPath "$base.json" | ConvertFrom-Json
         if (!$report.success -or $report.packageName -ne 'ru.yandex.music' -or
-            $report.failedPatches.Count -or $report.appliedPatches.Count -ne 15) {
+            $report.failedPatches.Count -or $report.appliedPatches.Count -ne 15 -or
+            'Hide Concerts tab' -in $report.appliedPatches -or 'Limit queue restore delay' -notin $report.appliedPatches) {
             throw "Unexpected patch results in $base.json"
         }
         $files += "$base.apk"
