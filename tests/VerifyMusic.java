@@ -1,6 +1,7 @@
 import com.android.tools.smali.dexlib2.DexFileFactory;
 import com.android.tools.smali.dexlib2.Opcodes;
 import com.android.tools.smali.dexlib2.iface.instruction.*;
+import com.android.tools.smali.dexlib2.iface.reference.MethodReference;
 import com.reandroid.apk.ApkModule;
 import com.reandroid.arsc.chunk.xml.ResXmlElement;
 import java.io.File;
@@ -26,6 +27,66 @@ class VerifyMusic {
 
     static String ref(Instruction i) {
         return i instanceof ReferenceInstruction r ? r.getReference().toString() : "";
+    }
+
+    // Scan all callers, including obfuscated classes outside the owners known by the patch.
+    static void verifyNetwork(com.android.tools.smali.dexlib2.iface.Method method, Set<String> pending) {
+        var type = method.getDefiningClass();
+        Instruction prev = null;
+        for (var i : method.getImplementation().getInstructions()) {
+            if (i instanceof ReferenceInstruction r && r.getReference() instanceof MethodReference m) {
+                boolean sensitive = switch (m.getDefiningClass()) {
+                    case "Landroid/telephony/TelephonyManager;" -> m.getName().startsWith("getSim") ||
+                        m.getName().startsWith("getNetworkOperator") || switch (m.getName()) {
+                            case "getNetworkCountryIso", "getCellLocation", "getAllCellInfo", "getSubscriberId",
+                                 "getLine1Number", "getSimSerialNumber", "isNetworkRoaming" -> true;
+                            default -> false;
+                        };
+                    case "Landroid/telephony/SubscriptionManager;" -> m.getName().equals("getActiveSubscriptionInfoList");
+                    case "Landroid/net/wifi/WifiInfo;" -> m.getName().equals("getBSSID") || m.getName().equals("getSSID")
+                        || (m.getName().equals("getIpAddress") && type.startsWith("Lio/appmetrica/"));
+                    case "Landroid/net/wifi/WifiManager;" -> m.getName().equals("getScanResults");
+                    case "Landroid/net/LinkProperties;" -> switch (m.getName()) {
+                        case "getDnsServers", "getDomains", "getPrivateDnsServerName", "isPrivateDnsActive" -> true;
+                        default -> false;
+                    };
+                    case "Landroid/net/NetworkCapabilities;" -> prev instanceof NarrowLiteralInstruction c &&
+                        prev instanceof OneRegisterInstruction v && i instanceof FiveRegisterInstruction call &&
+                        v.getRegisterA() == call.getRegisterD() &&
+                        ((m.getName().equals("hasTransport") && c.getNarrowLiteral() == 4) ||
+                         (m.getName().equals("hasCapability") && c.getNarrowLiteral() == 15));
+                    default -> false;
+                };
+                if (sensitive) throw new AssertionError(method + " still reads " + m);
+            }
+            prev = i;
+        }
+        String id = type + "->" + method.getName();
+        if (!pending.contains(id)) return;
+        var code = new ArrayList<Instruction>();
+        method.getImplementation().getInstructions().forEach(code::add);
+        var refs = code.stream().map(VerifyMusic::ref).toList();
+        if (type.contains("/data/network/")) {
+            check(refs.contains("/tmgrdfrend/checkvpn") && refs.get(0).equals("Ljava/io/IOException;") &&
+                code.get(2).getOpcode() == THROW, id);
+        } else if (type.contains("/internal/common/")) {
+            check(refs.get(0).contains("->FALSE:") && code.get(1).getOpcode() == RETURN_OBJECT, id);
+        } else if (type.contains("/usecase/vpn/")) {
+            int key = refs.indexOf("vpn_status");
+            check(key > 0 && code.get(key + 4).getOpcode() == NOP, id);
+        } else if (type.contains("/appsflyer/")) {
+            check(refs.contains("tun0") && code.get(0) instanceof NarrowLiteralInstruction v &&
+                v.getNarrowLiteral() == 0 && code.get(1).getOpcode() == RETURN, id);
+        } else if (type.contains("/appmetrica/")) {
+            if (!method.getParameterTypes().get(0).toString().equals("Landroid/net/ConnectivityManager;")) return;
+            check(refs.get(0).contains("->UNDEFINED:") && code.get(1).getOpcode() == RETURN_OBJECT, id);
+        } else if (type.equals("Lcqn;")) {
+            check(refs.contains("Failed to start MOB") && code.get(0).getOpcode() == RETURN_VOID, id);
+        } else {
+            check(code.get(6) instanceof NarrowLiteralInstruction v && v.getNarrowLiteral() == 4 &&
+                code.get(9).getOpcode() == NOP && refs.get(14).contains("->add("), id);
+        }
+        pending.remove(id);
     }
 
     static void verify(File file) throws Exception {
@@ -77,16 +138,25 @@ class VerifyMusic {
             december ? "Lqo9;->l" : "Lmj8;->c",
             december ? "Lbky;->E" : "Le72;->B"));
         int appsFlyer = 0, push = 0;
+        var network = new HashSet<>(List.of(
+            "Lcom/yandex/passport/data/network/" + (december ? "d1;->r" : "y0;->m"),
+            "Lcom/yandex/passport/internal/common/" + (december ? "j;" : "k;") + "->b",
+            "Lcom/yandex/passport/internal/usecase/vpn/f;->" + (december ? "b" : "d"),
+            "Lcom/appsflyer/internal/AFi1tSDK;->AFAdRevenueData", "Lio/appmetrica/analytics/impl/dh;->a",
+            december ? "Lkda;-><init>" : "Lk39;-><init>"));
+        if (december) network.add("Lcqn;->a");
         for (String entry : dex.getDexEntryNames()) {
             for (var cls : dex.getEntry(entry).getDexFile().getClasses()) {
                 String type = cls.getType();
                 boolean af = "Lcom/appsflyer/AppsFlyerLib;".equals(cls.getSuperclass());
                 boolean tracker = type.equals("Lcom/yandex/metrica/push/YandexMetricaPushTracker;");
                 boolean listener = listeners.remove(type);
-                if (!listener && !af && !tracker && required.stream().noneMatch(k -> k.startsWith(type + "->"))) continue;
+                boolean inspect = listener || af || tracker || required.stream().anyMatch(k -> k.startsWith(type + "->"));
                 for (var method : cls.getMethods()) {
-                    String name = method.getName(), id = type + "->" + name;
                     if (method.getImplementation() == null) continue;
+                    verifyNetwork(method, network);
+                    if (!inspect) continue;
+                    String name = method.getName(), id = type + "->" + name;
                     if (listener) {
                         for (var instruction : method.getImplementation().getInstructions())
                             check(!ref(instruction).contains("registerScreenCaptureCallback("), id);
@@ -202,6 +272,7 @@ class VerifyMusic {
                 }
             }
         }
+        check(network.isEmpty(), "Missing network checks " + network);
         check(required.isEmpty(), "Missing methods " + required);
         check(listeners.isEmpty(), "Missing listener classes " + listeners);
         check(appsFlyer == 6 && push == 54, "Unexpected tracker method counts " + appsFlyer + "/" + push);

@@ -22,7 +22,8 @@ try {
         if ($LASTEXITCODE) { throw "Patching failed, see $base.log" }
         $report = Get-Content -Raw -LiteralPath "$base.json" | ConvertFrom-Json
         if (!$report.success -or $report.packageName -ne 'ru.yandex.music' -or
-            $report.failedPatches.Count -or $report.appliedPatches.Count -ne (16 + [int]$PlusPrefetch.IsPresent) -or
+            $report.failedPatches.Count -or $report.appliedPatches.Count -ne (17 + [int]$PlusPrefetch.IsPresent) -or
+            'Limit VPN and network data collection' -notin $report.appliedPatches -or
             'Disable screenshot detection' -notin $report.appliedPatches -or
             ($prefetchName -in $report.appliedPatches) -ne $PlusPrefetch.IsPresent -or
             'Hide Concerts tab' -in $report.appliedPatches -or 'Limit queue restore delay' -notin $report.appliedPatches) {
