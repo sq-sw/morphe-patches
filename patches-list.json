@@ -1,5 +1,5 @@
 {
-    "version": "1.1.2",
+    "version": "1.1.3",
     "patches": [
         {
             "name": "Disable AppsFlyer",
@@ -556,6 +556,52 @@
         {
             "name": "Hide promotional stories",
             "description": "Closes promo story cards before loading slides, including links to these cards.",
+            "default": true,
+            "category": null,
+            "dependencies": [],
+            "compatiblePackages": [
+                {
+                    "packageName": "ru.yandex.music",
+                    "name": "Yandex Music",
+                    "description": null,
+                    "apkFileType": "APKM",
+                    "appIconColor": "#FFCC00",
+                    "signatures": [
+                        "aca405ded8b25cb2e8c6da69425d2b4307d087c1276fc06ad5942731ccc51dba"
+                    ],
+                    "targets": [
+                        {
+                            "version": "2026.12.2 #177gpr",
+                            "versionCodes": {
+                                "ARM64_V8A": 24026621,
+                                "ARMEABI_V7A": 24026621,
+                                "X86_64": 24026621,
+                                "X86": 24026621
+                            },
+                            "isExperimental": false,
+                            "minSdk": 29,
+                            "description": "APKMirror · APKM · arm64 480–640 dpi (Android 10+) / universal 120–480 dpi (Android 12L+)"
+                        },
+                        {
+                            "version": "2026.11.2 #172gpr",
+                            "versionCodes": {
+                                "ARM64_V8A": 24026571,
+                                "ARMEABI_V7A": 24026571,
+                                "X86_64": 24026571,
+                                "X86": 24026571
+                            },
+                            "isExperimental": false,
+                            "minSdk": 24,
+                            "description": "APKS · Android 7+"
+                        }
+                    ]
+                }
+            ],
+            "options": []
+        },
+        {
+            "name": "Limit VPN and network data collection",
+            "description": "Stops known VPN probes and limits SIM, carrier, Wi-Fi and DNS reads. Servers still see the connection IP. May affect sign-in, region selection and network diagnostics.",
             "default": true,
             "category": null,
             "dependencies": [],
