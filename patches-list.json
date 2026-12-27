@@ -1,5 +1,5 @@
 {
-    "version": "1.2.0",
+    "version": "1.2.1",
     "patches": [
         {
             "name": "Anixart - Hide ads",
@@ -541,7 +541,7 @@
                     ],
                     "targets": [
                         {
-                            "version": null,
+                            "version": "9.36.0",
                             "versionCodes": {},
                             "isExperimental": false,
                             "minSdk": null,
@@ -570,7 +570,7 @@
                     ],
                     "targets": [
                         {
-                            "version": null,
+                            "version": "9.36.0",
                             "versionCodes": {},
                             "isExperimental": false,
                             "minSdk": null,
@@ -599,7 +599,7 @@
                     ],
                     "targets": [
                         {
-                            "version": null,
+                            "version": "9.36.0",
                             "versionCodes": {},
                             "isExperimental": false,
                             "minSdk": null,
@@ -628,7 +628,7 @@
                     ],
                     "targets": [
                         {
-                            "version": null,
+                            "version": "9.36.0",
                             "versionCodes": {},
                             "isExperimental": false,
                             "minSdk": null,
@@ -657,7 +657,7 @@
                     ],
                     "targets": [
                         {
-                            "version": null,
+                            "version": "9.36.0",
                             "versionCodes": {},
                             "isExperimental": false,
                             "minSdk": null,
@@ -686,7 +686,7 @@
                     ],
                     "targets": [
                         {
-                            "version": null,
+                            "version": "9.36.0",
                             "versionCodes": {},
                             "isExperimental": false,
                             "minSdk": null,
@@ -802,7 +802,7 @@
                     ],
                     "targets": [
                         {
-                            "version": null,
+                            "version": "26.12.31",
                             "versionCodes": {},
                             "isExperimental": false,
                             "minSdk": null,
@@ -831,7 +831,7 @@
                     ],
                     "targets": [
                         {
-                            "version": null,
+                            "version": "26.12.31",
                             "versionCodes": {},
                             "isExperimental": false,
                             "minSdk": null,
@@ -860,7 +860,7 @@
                     ],
                     "targets": [
                         {
-                            "version": null,
+                            "version": "26.12.31",
                             "versionCodes": {},
                             "isExperimental": false,
                             "minSdk": null,
@@ -889,7 +889,7 @@
                     ],
                     "targets": [
                         {
-                            "version": null,
+                            "version": "26.12.31",
                             "versionCodes": {},
                             "isExperimental": false,
                             "minSdk": null,
@@ -918,7 +918,7 @@
                     ],
                     "targets": [
                         {
-                            "version": null,
+                            "version": "26.12.31",
                             "versionCodes": {},
                             "isExperimental": false,
                             "minSdk": null,
@@ -947,7 +947,7 @@
                     ],
                     "targets": [
                         {
-                            "version": null,
+                            "version": "26.12.31",
                             "versionCodes": {},
                             "isExperimental": false,
                             "minSdk": null,
