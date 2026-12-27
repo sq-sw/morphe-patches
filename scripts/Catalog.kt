@@ -34,7 +34,8 @@ fun main() {
     check(patches.isNotEmpty() && patches.distinctBy { it.name }.size == patches.size)
     // Manager takes the union of named targets across the source before building its search URL.
     val groups = patches.groupBy { it.compatibility.orEmpty().single().packageName }
-    check(groups.keys == setOf("ru.yandex.music", "ru.yandex.mail", "ru.yandex.weatherplugin", "com.swiftsoft.anixartd"))
+    val expectedCounts = mapOf("ru.yandex.music" to 19, "com.swiftsoft.anixartd" to 2)
+    check(groups.mapValues { it.value.size } == expectedCounts)
     val guards = groups.map { (id, features) ->
         check(features.size >= 2)
         val guard = features.map { it.dependencies.toSet() }.reduce { a, b -> a intersect b }.single()
@@ -44,8 +45,6 @@ fun main() {
     check(guards.distinct().size == groups.size)
     val targetVersions = mapOf(
         "ru.yandex.music" to null,
-        "ru.yandex.mail" to "9.36.0",
-        "ru.yandex.weatherplugin" to "26.12.31",
         "com.swiftsoft.anixartd" to "11.2",
     )
     for (patch in patches) {

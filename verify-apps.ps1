@@ -9,8 +9,6 @@ try {
     $output = New-Item -ItemType Directory -Path ".work/apps-$Mode-$([guid]::NewGuid())"
     $files = @()
     $apps = [ordered]@{
-        'ru.yandex.weatherplugin' = @('Weather', 'ru.yandex.weatherplugin_26.12.31-260120031_*.apkm')
-        'ru.yandex.mail' = @('Mail', 'ru.yandex.mail_9.36.0-129350_*.apkm')
         'com.swiftsoft.anixartd' = @('Anixart', 'anixart_v11-2.apk')
     }
     foreach ($package in $apps.Keys) {
@@ -18,9 +16,6 @@ try {
         $archives = @(Get-ChildItem -File -Filter $pattern)
         if (!$archives.Count) { throw "Missing $pattern" }
         $names = @('Hide ads', 'Limit analytics')
-        if ($title -ne 'Anixart') {
-            $names += @('Fix install conflict', 'Separate Yandex ID', 'Disable screenshot detection', 'Limit network data')
-        }
         $expected = $names | ForEach-Object { "$title - $_" }
         foreach ($archive in $archives) {
             $base = Join-Path $output.FullName "$title-$($files.Count)"

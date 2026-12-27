@@ -16,16 +16,15 @@ internal fun disableAdsProvider() {
     }
 }
 
-internal fun limitAnalytics(anixart: Boolean = false, sentry: Boolean = false) {
+internal fun limitAnalytics() {
     disableConfigFlags(sdk + "AppMetricaConfig;", setOf(
         "dataSendingEnabled", "locationTracking", "advIdentifiersTracking", "sessionsAutoTrackingEnabled",
         "appOpenTrackingEnabled", "crashReporting", "nativeCrashReporting", "anrMonitoring",
     ))
-    disableConfigFlags(sdk + "ReporterConfig;", setOf("dataSendingEnabled"), if (anixart) 1 else 2)
+    disableConfigFlags(sdk + "ReporterConfig;", setOf("dataSendingEnabled"), 1)
 
     // Keep activation, startup callbacks and push delivery. Only intercept outbound events and tracking.
-    val reporters = if (anixart) listOf("Fc", "Hj", "Mh", "Nh", "r2", "Ia")
-        else listOf("K2", "Td", "Vc", "Yj", "Zj", "mk", "om", "rd", "Bb")
+    val reporters = listOf("Fc", "Hj", "Mh", "Nh", "r2", "Ia")
     val facades = listOf("AppMetrica", "AppMetricaLibraryAdapter", "ModulesFacade", "push/AppMetricaPushTracker")
     val block = setOf("enableActivityAutoTracking", "sendEventsBuffer", "setUserProfileID",
         "putErrorEnvironmentValue", "putAppEnvironmentValue", "setLocation", "setLocationTracking",
@@ -59,10 +58,6 @@ internal fun limitAnalytics(anixart: Boolean = false, sentry: Boolean = false) {
         for (key in listOf("firebase_analytics_collection_enabled", "firebase_crashlytics_collection_enabled",
             "firebase_performance_collection_enabled", "io.appmetrica.analytics.auto_tracking_enabled",
             "io.appmetrica.analytics.location_tracking_enabled")) app.setApplicationMetaData(key, "false")
-        if (sentry) {
-            app.setApplicationMetaData("io.sentry.enabled", "false")
-            app.disableComponentsByName("io.sentry.android.core.SentryInitProvider", "io.sentry.ndk.SentryNdkPreloadProvider")
-        }
     }
 }
 
@@ -81,7 +76,7 @@ internal fun disableCapture(vararg owners: String) {
             }
         }
     }
-    if (calls.values.any { it != (if (owners.size == 1) 1 else 2) })
+    if (calls.values.any { it != 1 })
         throw PatchException("Unexpected capture callbacks: $calls")
     val entry = sdk + "screenshot/internal/ScreenshotClientModuleEntryPoint"
     requireMethod("$entry;", "onActivated", "V").addInstructions(0, "return-void")

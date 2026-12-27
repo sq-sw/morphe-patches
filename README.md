@@ -1,7 +1,7 @@
 <div align="center">
   <img src="patches-bundle.png" width="104" alt="">
   <h1>Music Cleanup</h1>
-  <p>33 патча для Яндекс Музыки, Погоды, Почты и Anixart на Android</p>
+  <p>21 патч для Яндекс Музыки и Anixart на Android</p>
   <a href="https://morphe.software/add-source?github=sq-sw/morphe-patches"><img src="https://img.shields.io/badge/Добавить_в_Morphe_Manager-FFE252?style=for-the-badge&labelColor=141624" alt="Добавить в Morphe Manager"></a>
   <a href="https://github.com/sq-sw/morphe-patches/releases/latest"><img src="https://img.shields.io/github/v/release/sq-sw/morphe-patches?label=MPP&style=for-the-badge&color=343957" alt="Скачать MPP"></a>
   <p><a href="PATCHES.md">Все патчи</a> · <a href="CHANGELOG.md">Что нового</a> · <a href="BUILD.md">Сборка и тесты</a></p>
@@ -12,9 +12,9 @@ Music Cleanup скрывает рекламные блоки и ограничи
 ## Установка
 
 1. Установите [Morphe Manager](https://github.com/MorpheApp/morphe-manager/releases/latest) с Morphe Patcher 2.3.0 или новее. На телефоне нажмите **[Добавить источник](https://morphe.software/add-source?github=sq-sw/morphe-patches)** и подтвердите добавление. Через этот источник Manager сможет получать обновления.
-2. Выберите приложение. Для Почты и Погоды нажмите **Загрузить оригинальный APK** и скачайте архив в браузере. Если выдача Morphe ведёт на другую версию, откройте нужную сборку по прямой ссылке ниже. Для Музыки надпись «Любая версия» относится только к поиску.
+2. Выберите приложение. Для Музыки нажмите **Загрузить оригинальный APK**. Для Anixart подготовьте оригинальный APK 11.2.
 3. Откройте в Manager целый APKM или APKS, для Anixart выберите локальный APK. Извлекать `base.apk` и устанавливать оригинал не нужно.
-4. Выберите патчи. В Почте, Погоде и Anixart включены все, в Музыке — 18 из 19. Чтобы увидеть окно о cookie в Музыке и ответить самостоятельно, отключите **Hide cookie consent screen**. Для предзагрузки меню Плюса включите **Expert mode → Prefetch Plus menu resources**.
+4. Выберите патчи. В Anixart включены оба патча, в Музыке — 18 из 19. Чтобы увидеть окно о cookie в Музыке и ответить самостоятельно, отключите **Hide cookie consent screen**. Для предзагрузки меню Плюса включите **Expert mode → Prefetch Plus menu resources**.
 5. Соберите и установите приложение. Для обновления поверх предыдущей модификации нужен тот же ключ подписи. Если потребуется удаление, сначала сохраните локальные данные.
 
 <details>
@@ -30,36 +30,14 @@ https://raw.githubusercontent.com/sq-sw/morphe-patches/main/patches-bundle.json
 
 </details>
 
-### Почта и Погода в Morphe Manager
-
-Обновите источник до **1.2.1** или новее. Используйте обычный браузер для загрузки файла и **Открыть APK** в Morphe для патчинга. Дополнительные приложения не требуются.
-
-| Оригинал на APKMirror | Сборка | Вариант APKM |
-| --- | --- | --- |
-| [Почта 9.36.0](https://www.apkmirror.com/apk/direct-cursus-computer-systems-trading-llc/yandex-mail/yandex-mail-email-cloud-9-36-0-release/yandex-mail-email-cloud-9-36-0-3-android-apk-download/) | 129350 | `4arch_2dpi`, 117 686 985 байт |
-| [Погода 26.12.31](https://www.apkmirror.com/apk/direct-cursus-computer-systems-trading-llc/yandex-weather/yandex-weather-rain-radar-26-12-31-release/yandex-weather-rain-radar-26-12-31-android-apk-download/) | 260120031 | `4arch_7dpi`, 79 072 064 байта |
-
-Если Morphe сообщает `invalid code lengths set` при распаковке, скачайте файл с указанной страницы заново в обычном браузере и вручную укажите именно новую копию. При наличии настройки параллельной загрузки используйте одно соединение. APKMirror описывает ограничения многопоточной загрузки в [FAQ](https://www.apkmirror.com/faq/).
-
-<details>
-<summary>SHA‑256 для проверки скачанного файла</summary>
-
-Почта `4arch_2dpi` — `0b77b20052380a87c755d89830562fdc0349cb4bc139f0a44908c2635106822b`
-
-Погода `4arch_7dpi` — `921975fb68e8bf67470f7b3f266ae944cb24f4df49c006d55d8417737b2e45b0`
-
-</details>
-
 ## Совместимые версии
 
 | Приложение | Версия | Код версии | Файл | Патчи |
 | --- | --- | --- | --- | --- |
-| Яндекс Погода | 26.12.31 | 260120031 | APKM `4arch_7dpi` | 6 |
-| Яндекс Почта | 9.36.0 | 129350 | APKM `4arch_2dpi` | 6 |
 | Anixart | 11.2 | 26122510 | APK `anixart_v11-2.apk` | 2 |
 | [Яндекс Музыка](https://www.apkmirror.com/apk/direct-cursus-computer-systems-trading-llc/yandex-music/yandex-music-books-podcasts-2026-12-2-177gpr-release/) | #177gpr и #172gpr | ниже | APKM и APKS | 19 |
 
-Проверены применение патчей и содержимое выходных APK в двух режимах Morphe. На телефоне вход, синхронизация, уведомления, прогноз и воспроизведение не проверялись. Внешние плееры Anixart могут показывать собственную рекламу.
+Проверены применение патчей и содержимое выходных APK в двух режимах Morphe. На телефоне вход, синхронизация, уведомления и воспроизведение не проверялись. Внешние плееры Anixart могут показывать собственную рекламу.
 
 ### Варианты Яндекс Музыки
 
@@ -74,8 +52,6 @@ https://raw.githubusercontent.com/sq-sw/morphe-patches/main/patches-bundle.json
 В режиме поиска последней версии Manager не показывает список сборок и не сравнивает установленную версию с рекомендованной. Сайт и конкретный файл выбирает сервер Morphe. Для выбора вручную есть [каталог APKMirror](https://www.apkmirror.com/apk/direct-cursus-computer-systems-trading-llc/yandex-music/).
 
 ## Перед установкой
-
-В Погоде и Почте при проблемах с определением региона или входом попробуйте сборку без **Limit network data**. После смены типа аккаунта потребуется повторный вход. Сохраните локальные данные перед удалением оригинала.
 
 ### Особенности Музыки
 

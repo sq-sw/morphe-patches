@@ -1,8 +1,7 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="app.music.cleanup.mirror"
-    android:versionCode="2" android:versionName="1.1">
+    android:versionCode="3" android:versionName="1.2">
     <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="35" />
-    <uses-permission android:name="android.permission.INTERNET" />
     <application android:label="Music Cleanup · APKMirror"
         android:allowBackup="false" android:theme="@android:style/Theme.Translucent.NoTitleBar">
         <activity android:name=".MirrorActivity" android:exported="true">
@@ -11,10 +10,5 @@
                 <category android:name="android.intent.category.DEFAULT" />
             </intent-filter>
         </activity>
-        <activity android:name=".VerifiedDownloadActivity" android:exported="false"
-            android:configChanges="orientation|screenSize|keyboardHidden"
-            android:theme="@android:style/Theme.Material.Light.NoActionBar" />
-        <provider android:name=".VerifiedArchiveProvider" android:exported="false"
-            android:authorities="app.music.cleanup.mirror.archives" android:grantUriPermissions="true" />
     </application>
 </manifest>

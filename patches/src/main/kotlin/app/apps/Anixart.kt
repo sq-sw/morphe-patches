@@ -46,7 +46,7 @@ val anixartAds = anixart.feature("Anixart - Hide ads",
 
 val anixartAnalytics = anixart.feature("Anixart - Limit analytics",
     "Limits AppMetrica, Firebase and screenshot tracking. Stops screen trails, episode telemetry and article hit reports. Keeps watch history sync.") {
-    limitAnalytics(anixart = true)
+    limitAnalytics()
     disableCapture("Lio/appmetrica/analytics/screenshot/impl/c;")
     val app = requireMethod(ani + "App;", "onCreate", "V")
     val init = app.implementation!!.instructions

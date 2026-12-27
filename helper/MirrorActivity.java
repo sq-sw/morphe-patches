@@ -11,7 +11,6 @@ import android.widget.Toast;
 public final class MirrorActivity extends Activity {
     private static final String EXTRA = "app.morphe.manager.extra.";
     private static final int PICK_ARCHIVE = 10;
-    private static final int DOWNLOAD_VERIFIED_ARCHIVE = 11;
 
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
@@ -22,24 +21,10 @@ public final class MirrorActivity extends Activity {
             finish();
             return;
         }
-        String pkg = request.getStringExtra(EXTRA + "PACKAGE_NAME");
-        VerifiedArchive archive = VerifiedArchive.forPackage(pkg);
-        if (archive != null) {
-            if (!archive.accepts(request.getStringExtra(EXTRA + "VERSION_NAME"),
-                request.getLongArrayExtra(EXTRA + "VERSION_CODES"))) {
-                Toast.makeText(this, "Поддерживается " + archive.title + " " + archive.version + ".",
-                    Toast.LENGTH_LONG).show();
-                finish();
-                return;
-            }
-            if (state == null) startActivityForResult(new Intent(this, VerifiedDownloadActivity.class)
-                .putExtra("package", pkg), DOWNLOAD_VERIFIED_ARCHIVE);
-            return;
-        }
-        MusicRelease release = MusicRelease.resolve(pkg,
+        MusicRelease release = MusicRelease.resolve(request.getStringExtra(EXTRA + "PACKAGE_NAME"),
             request.getStringExtra(EXTRA + "VERSION_NAME"), request.getLongArrayExtra(EXTRA + "VERSION_CODES"));
         if (release == null) {
-            Toast.makeText(this, "Поддерживаются Яндекс Музыка, Почта и Погода.", Toast.LENGTH_LONG).show();
+            Toast.makeText(this, "Поддерживается только Яндекс Музыка #177gpr и #172gpr.", Toast.LENGTH_LONG).show();
             finish();
             return;
         }
@@ -78,11 +63,6 @@ public final class MirrorActivity extends Activity {
 
     @Override protected void onActivityResult(int requestCode, int resultCode, Intent result) {
         super.onActivityResult(requestCode, resultCode, result);
-        if (requestCode == DOWNLOAD_VERIFIED_ARCHIVE) {
-            setResult(resultCode, result);
-            finish();
-            return;
-        }
         if (requestCode != PICK_ARCHIVE || resultCode != RESULT_OK || result == null) return;
         Uri file = result.getData();
         if (file == null || !"content".equals(file.getScheme())) return;
