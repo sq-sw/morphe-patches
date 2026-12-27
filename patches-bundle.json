@@ -1,7 +1,7 @@
 {
-  "created_at": "2026-12-27T19:14:12",
-  "description": "- Morphe запрашивает Погоду 26.12.31 (260120031) и Почту 9.36.0 (129350) по номеру версии. Запрос последней версии Погоды вёл на неподдерживаемую 26.12.30.\n- Помощник APKMirror поддерживает Почту и Погоду. Перед передачей файла в Manager он проверяет контрольную сумму APKM.",
-  "download_url": "https://github.com/sq-sw/morphe-patches/releases/download/v1.2.1/patches-1.2.1.mpp",
+  "created_at": "2026-12-27T19:32:24",
+  "description": "- Из каталога Music Cleanup удалены патчи для Яндекс Почты и Яндекс Погоды. Для Яндекс Музыки доступно 19 патчей, для Anixart — два.",
+  "download_url": "https://github.com/sq-sw/morphe-patches/releases/download/v1.2.2/patches-1.2.2.mpp",
   "signature_download_url": "",
-  "version": "1.2.1"
+  "version": "1.2.2"
 }
