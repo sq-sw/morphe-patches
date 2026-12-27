@@ -33,14 +33,23 @@ fun main() {
     val patches = loadPatchesFromJar(setOf(bundle)).filter { it.name != null }.sortedBy { it.name }
     check(patches.isNotEmpty() && patches.distinctBy { it.name }.size == patches.size)
     // Manager takes the union of named targets across the source before building its search URL.
-    val guard = patches.map { it.dependencies.toSet() }.reduce { a, b -> a intersect b }.single()
-    check(guard.name == null) { "All Music patches must share the internal build check" }
+    val groups = patches.groupBy { it.compatibility.orEmpty().single().packageName }
+    check(groups.keys == setOf("ru.yandex.music", "ru.yandex.mail", "ru.yandex.weatherplugin", "com.swiftsoft.anixartd"))
+    val guards = groups.map { (id, features) ->
+        check(features.size >= 2)
+        val guard = features.map { it.dependencies.toSet() }.reduce { a, b -> a intersect b }.single()
+        check(guard.name == null) { "Missing internal build check for $id" }
+        guard
+    }
+    check(guards.distinct().size == groups.size)
     for (patch in patches) {
         val app = patch.compatibility.orEmpty().single()
         val target = app.targets.orEmpty().single()
-        check(app.packageName == "ru.yandex.music" && app.apkFileType == ApkFileType.APKM &&
-            !app.signatures.isNullOrEmpty() && target.version == null && target.versionCodes.isNullOrEmpty()) {
-            "Unexpected Music download target in ${patch.name}"
+        val apk = app.packageName == "com.swiftsoft.anixartd"
+        check(app.apkFileType == (if (apk) ApkFileType.APK else ApkFileType.APKM) &&
+            app.signatures?.singleOrNull()?.matches(Regex("[a-fA-F0-9]{64}")) == true &&
+            target.version == (if (apk) "11.2" else null) && target.versionCodes.isNullOrEmpty()) {
+            "Unexpected download target in ${patch.name}"
         }
     }
     val catalog = buildJsonObject {

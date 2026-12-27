@@ -1,27 +1,18 @@
 package app.music
 
+import app.shared.requireMethod
+
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructionsWithLabels
 import app.morphe.patcher.extensions.InstructionExtensions.replaceInstruction
-import app.morphe.patcher.patch.mutableClassDefBy
 import app.morphe.patcher.patch.patch
 import app.morphe.patcher.patch.PatchException
-import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod
 import app.morphe.patcher.util.smali.ExternalLabel
 import app.shared.methodReferenceOrNull
 import app.shared.stringReferenceOrNull
 import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.ReferenceInstruction
 import com.android.tools.smali.dexlib2.Opcode
-
-internal fun requireMethod(
-    owner: String,
-    name: String,
-    returnType: String,
-    vararg parameters: String,
-): MutableMethod = mutableClassDefBy(owner).methods.singleOrNull {
-    it.name == name && it.returnType == returnType && it.parameterTypes.map(CharSequence::toString) == parameters.toList()
-} ?: throw PatchException("Missing method: $owner->$name")
 
 val disableLaunchPromotionPatch = patch(
     name = "Remove launch promotion",

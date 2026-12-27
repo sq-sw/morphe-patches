@@ -11,9 +11,9 @@ import app.music.targetMusic
 import app.privacy.patches.analytics.disableAppsFlyerManifestPatch
 import app.shared.*
 import com.android.tools.smali.dexlib2.AccessFlags
-import com.android.tools.smali.dexlib2.iface.instruction.TwoRegisterInstruction
+
 import com.android.tools.smali.dexlib2.iface.Method
-import com.android.tools.smali.dexlib2.Opcode
+
 import java.util.logging.Logger
 
 private val logger = Logger.getLogger("DisableAnalytics")
@@ -44,26 +44,6 @@ private fun Method.isPublicVoidImplementation() =
 
 private fun MutableMethod.disable() {
     addInstructions(0, "return-void")
-}
-
-private fun disableConfigFlags(owner: String, flags: Set<String>) {
-    val builder = owner.dropLast(1) + "\$Builder;"
-    val constructors = mutableClassDefBy(owner).methods.filter {
-        it.name == "<init>" && it.parameterTypes.singleOrNull()?.toString() in setOf(owner, builder)
-    }
-    if (constructors.size != 2) throw PatchException("Expected builder and copy constructors for $owner")
-    for (constructor in constructors) {
-        val code = constructor.implementation!!.instructions
-        // Initialize final fields in the constructor, before any SDK code can read them.
-        for (flag in flags) {
-            val write = code.indices.singleOrNull { i ->
-                code[i].opcode == Opcode.IPUT_OBJECT &&
-                    code[i].fieldReferenceOrNull()?.toString() == "$owner->$flag:Ljava/lang/Boolean;"
-            } ?: throw PatchException("Missing config flag $owner->$flag")
-            val reg = (code[write] as TwoRegisterInstruction).registerA
-            constructor.addInstructions(write, "sget-object v$reg, Ljava/lang/Boolean;->FALSE:Ljava/lang/Boolean;")
-        }
-    }
 }
 
 private val appMetricaFacadeRequirements = mapOf(

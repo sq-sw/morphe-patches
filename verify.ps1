@@ -9,7 +9,9 @@ param(
 $ErrorActionPreference = 'Stop'
 Push-Location $PSScriptRoot
 try {
-    $archives = @(Get-ChildItem -File | Where-Object Extension -In '.apkm', '.apks' | Sort-Object Name)
+    $archives = @(Get-ChildItem -File | Where-Object {
+        $_.Name -like 'ru.yandex.music_*.apkm' -or $_.Name -like 'Яндекс.Музыка_*.apks'
+    } | Sort-Object Name)
     if (!$archives.Count) { throw 'Place the original Music APKM or APKS archives next to verify.ps1.' }
     $output = New-Item -ItemType Directory -Path ".work/check-$Mode-$([guid]::NewGuid())"
     $files = @()

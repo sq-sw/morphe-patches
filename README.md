@@ -1,20 +1,20 @@
 <div align="center">
   <img src="patches-bundle.png" width="104" alt="">
   <h1>Music Cleanup</h1>
-  <p>19 патчей для Яндекс Музыки на Android</p>
+  <p>33 патча для Яндекс Музыки, Погоды, Почты и Anixart на Android</p>
   <a href="https://morphe.software/add-source?github=sq-sw/morphe-patches"><img src="https://img.shields.io/badge/Добавить_в_Morphe_Manager-FFE252?style=for-the-badge&labelColor=141624" alt="Добавить в Morphe Manager"></a>
   <a href="https://github.com/sq-sw/morphe-patches/releases/latest"><img src="https://img.shields.io/github/v/release/sq-sw/morphe-patches?label=MPP&style=for-the-badge&color=343957" alt="Скачать MPP"></a>
   <p><a href="PATCHES.md">Все патчи</a> · <a href="CHANGELOG.md">Что нового</a> · <a href="BUILD.md">Сборка и тесты</a></p>
 </div>
 
-Music Cleanup скрывает промоокна, истории и рекламу в ленте, отключает AppsFlyer и ограничивает отправку аналитики. Отдельные патчи помогают установить переподписанную Музыку рядом с другими приложениями Яндекса.
+Music Cleanup скрывает рекламные блоки и ограничивает отправку аналитики. В приложениях Яндекса есть отдельные патчи сетевой приватности, обнаружения скриншотов и совместимости с другими приложениями Яндекса. В Anixart можно отдельно отключить рекламу и телеметрию.
 
 ## Установка
 
 1. Установите [Morphe Manager](https://github.com/MorpheApp/morphe-manager/releases/latest) с Morphe Patcher 2.3.0 или новее. На телефоне нажмите **[Добавить источник](https://morphe.software/add-source?github=sq-sw/morphe-patches)** и подтвердите добавление. Через этот источник Manager сможет получать обновления.
-2. Выберите **Yandex Music** (`ru.yandex.music`) и нажмите **Загрузить оригинальный APK**. С версии 1.1.4 Manager запрашивает последнюю сборку. Надпись «Любая версия» относится только к поиску. Если кнопка ведёт на Google или предлагается неподдерживаемая версия, откройте **[Яндекс Музыку 2026.12.2 #177gpr на APKMirror](https://www.apkmirror.com/apk/direct-cursus-computer-systems-trading-llc/yandex-music/yandex-music-books-podcasts-2026-12-2-177gpr-release/)**. Выберите подходящий вариант по таблице ниже.
-3. Откройте в Manager целый APKM или APKS. Извлекать `base.apk` и устанавливать оригинал не нужно.
-4. По умолчанию включены 18 патчей. Чтобы увидеть окно о cookie и ответить самостоятельно, отключите **Hide cookie consent screen**. Для предзагрузки меню Плюса включите **Expert mode → Prefetch Plus menu resources**. Если установлен Яндекс Маркет, оставьте **Fix install conflict with Yandex apps**. Для входа после переподписи оставьте **Use a separate Yandex ID account type**.
+2. Выберите приложение. Для Яндекса нажмите **Загрузить оригинальный APK**. Надпись «Любая версия» относится только к поиску последней сборки. Если Manager открыл Google или предложил другую версию, выберите файл вручную по таблице ниже.
+3. Откройте в Manager целый APKM или APKS, для Anixart выберите локальный APK. Извлекать `base.apk` и устанавливать оригинал не нужно.
+4. Выберите патчи. В Почте, Погоде и Anixart включены все, в Музыке — 18 из 19. Чтобы увидеть окно о cookie в Музыке и ответить самостоятельно, отключите **Hide cookie consent screen**. Для предзагрузки меню Плюса включите **Expert mode → Prefetch Plus menu resources**.
 5. Соберите и установите приложение. Для обновления поверх предыдущей модификации нужен тот же ключ подписи. Если потребуется удаление, сначала сохраните локальные данные.
 
 <details>
@@ -32,6 +32,17 @@ https://raw.githubusercontent.com/sq-sw/morphe-patches/main/patches-bundle.json
 
 ## Совместимые версии
 
+| Приложение | Версия | Код версии | Файл | Патчи |
+| --- | --- | --- | --- | --- |
+| [Яндекс Погода](https://www.apkmirror.com/apk/direct-cursus-computer-systems-trading-llc/yandex-weather/) | 26.12.31 | 260120031 | APKM `4arch_7dpi` | 6 |
+| [Яндекс Почта](https://www.apkmirror.com/apk/direct-cursus-computer-systems-trading-llc/yandex-mail/) | 9.36.0 | 129350 | APKM `4arch_2dpi` | 6 |
+| Anixart | 11.2 | 26122510 | APK `anixart_v11-2.apk` | 2 |
+| [Яндекс Музыка](https://www.apkmirror.com/apk/direct-cursus-computer-systems-trading-llc/yandex-music/yandex-music-books-podcasts-2026-12-2-177gpr-release/) | #177gpr и #172gpr | ниже | APKM и APKS | 19 |
+
+Проверены применение патчей и содержимое выходных APK в двух режимах Morphe. На телефоне вход, синхронизация, уведомления, прогноз и воспроизведение не проверялись. Внешние плееры Anixart могут показывать собственную рекламу.
+
+### Варианты Яндекс Музыки
+
 | Яндекс Музыка | Код версии | Архив | Android | Архитектура и экран |
 | --- | --- | --- | --- | --- |
 | **2026.12.2 #177gpr** | 24026621 | APKM `1arch_2dpi` | 10+ | arm64-v8a, 480 или 640 dpi |
@@ -43,6 +54,10 @@ https://raw.githubusercontent.com/sq-sw/morphe-patches/main/patches-bundle.json
 В режиме поиска последней версии Manager не показывает список сборок и не сравнивает установленную версию с рекомендованной. Сайт и конкретный файл выбирает сервер Morphe. Для выбора вручную есть [каталог APKMirror](https://www.apkmirror.com/apk/direct-cursus-computer-systems-trading-llc/yandex-music/) и [отдельный помощник](helper/README.md).
 
 ## Перед установкой
+
+В Погоде и Почте при проблемах с определением региона или входом попробуйте сборку без **Limit network data**. После смены типа аккаунта потребуется повторный вход. Сохраните локальные данные перед удалением оригинала.
+
+### Особенности Музыки
 
 - Патч сетевой приватности ограничивает сбор сведений о VPN, SIM, Wi-Fi и DNS. Серверы по-прежнему видят IP соединения. При проблемах со входом, определением региона или подключением к колонке проверьте сборку без **Limit VPN and network data collection**.
 - Патчи промоокон могут скрыть и полезные уведомления Плюса. Показ конкретных кампаний зависит от аккаунта.

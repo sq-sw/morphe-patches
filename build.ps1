@@ -27,7 +27,7 @@ try {
     @(
         'Name: Music Cleanup'
         "Version: $version"
-        'Description: Patches for Yandex Music 2026.12.2 and 2026.11.2'
+        'Description: Patches for Yandex Music, Weather, Mail and Anixart'
         'Patcher-Version: 2.3.0'
         'License: GPLv3'
         ''

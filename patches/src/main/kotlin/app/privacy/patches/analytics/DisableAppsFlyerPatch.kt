@@ -10,7 +10,6 @@ import app.morphe.patcher.patch.patch
 import app.morphe.patcher.patch.PatchException
 import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod
 import app.music.isDecember
-import app.music.requireMethod
 import app.music.targetMusic
 import app.shared.*
 import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
