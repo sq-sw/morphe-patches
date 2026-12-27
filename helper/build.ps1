@@ -12,7 +12,8 @@ $signer = "$Sdk/apksigner.jar"
 $apk = "$root/music-cleanup-helper.apk"
 $key = "$root/.work/helper-local.p12"
 
-javac --release 8 -encoding UTF-8 -cp $android -d "$out/classes" "$PSScriptRoot/MusicRelease.java" "$PSScriptRoot/MirrorActivity.java"
+$sources = @(Get-ChildItem -LiteralPath $PSScriptRoot -Filter '*.java' -File | Sort-Object Name | ForEach-Object FullName)
+javac --release 8 -encoding UTF-8 -cp $android -d "$out/classes" @sources
 javac --release 8 -cp "$out/classes" -d "$out/tests" "$root/tests/VerifyHelper.java"
 java -ea -cp "$out/classes;$out/tests" app.music.cleanup.mirror.VerifyHelper
 jar --create --file "$out/helper.jar" -C "$out/classes" .

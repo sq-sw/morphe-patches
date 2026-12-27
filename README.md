@@ -12,7 +12,7 @@ Music Cleanup скрывает рекламные блоки и ограничи
 ## Установка
 
 1. Установите [Morphe Manager](https://github.com/MorpheApp/morphe-manager/releases/latest) с Morphe Patcher 2.3.0 или новее. На телефоне нажмите **[Добавить источник](https://morphe.software/add-source?github=sq-sw/morphe-patches)** и подтвердите добавление. Через этот источник Manager сможет получать обновления.
-2. Выберите приложение. Для Яндекса нажмите **Загрузить оригинальный APK**. Надпись «Любая версия» относится только к поиску последней сборки. Если Manager открыл Google или предложил другую версию, выберите файл вручную по таблице ниже.
+2. Выберите приложение. Для Погоды выберите **26.12.31**, для Почты — **9.36.0**, затем нажмите **Загрузить оригинальный APK**. Для Музыки надпись «Любая версия» относится только к поиску. Ссылки на проверенные варианты есть в таблице ниже.
 3. Откройте в Manager целый APKM или APKS, для Anixart выберите локальный APK. Извлекать `base.apk` и устанавливать оригинал не нужно.
 4. Выберите патчи. В Почте, Погоде и Anixart включены все, в Музыке — 18 из 19. Чтобы увидеть окно о cookie в Музыке и ответить самостоятельно, отключите **Hide cookie consent screen**. Для предзагрузки меню Плюса включите **Expert mode → Prefetch Plus menu resources**.
 5. Соберите и установите приложение. Для обновления поверх предыдущей модификации нужен тот же ключ подписи. Если потребуется удаление, сначала сохраните локальные данные.
@@ -34,8 +34,8 @@ https://raw.githubusercontent.com/sq-sw/morphe-patches/main/patches-bundle.json
 
 | Приложение | Версия | Код версии | Файл | Патчи |
 | --- | --- | --- | --- | --- |
-| [Яндекс Погода](https://www.apkmirror.com/apk/direct-cursus-computer-systems-trading-llc/yandex-weather/) | 26.12.31 | 260120031 | APKM `4arch_7dpi` | 6 |
-| [Яндекс Почта](https://www.apkmirror.com/apk/direct-cursus-computer-systems-trading-llc/yandex-mail/) | 9.36.0 | 129350 | APKM `4arch_2dpi` | 6 |
+| [Яндекс Погода](https://www.apkmirror.com/apk/direct-cursus-computer-systems-trading-llc/yandex-weather/yandex-weather-rain-radar-26-12-31-release/yandex-weather-rain-radar-26-12-31-android-apk-download/) | 26.12.31 | 260120031 | APKM `4arch_7dpi` | 6 |
+| [Яндекс Почта](https://www.apkmirror.com/apk/direct-cursus-computer-systems-trading-llc/yandex-mail/yandex-mail-email-cloud-9-36-0-release/yandex-mail-email-cloud-9-36-0-3-android-apk-download/) | 9.36.0 | 129350 | APKM `4arch_2dpi` | 6 |
 | Anixart | 11.2 | 26122510 | APK `anixart_v11-2.apk` | 2 |
 | [Яндекс Музыка](https://www.apkmirror.com/apk/direct-cursus-computer-systems-trading-llc/yandex-music/yandex-music-books-podcasts-2026-12-2-177gpr-release/) | #177gpr и #172gpr | ниже | APKM и APKS | 19 |
 

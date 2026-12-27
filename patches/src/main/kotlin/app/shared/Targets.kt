@@ -18,7 +18,7 @@ internal class AppBuild(
         apkFileType = format,
         appIconColor = color,
         signatures = setOf(signature),
-        targets = listOf(AppTarget(version = if (format == ApkFileType.APK) version else null)),
+        targets = listOf(AppTarget(version = version)),
     )
     private val guard = patch {
         execute {
