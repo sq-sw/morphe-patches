@@ -1,7 +1,7 @@
 {
-  "created_at": "2026-12-27T19:32:24",
-  "description": "- Из каталога Music Cleanup удалены патчи для Яндекс Почты и Яндекс Погоды. Для Яндекс Музыки доступно 19 патчей, для Anixart — два.",
-  "download_url": "https://github.com/sq-sw/morphe-patches/releases/download/v1.2.2/patches-1.2.2.mpp",
+  "created_at": "2026-12-28T15:27:43",
+  "description": "- Оба патча Anixart поддерживают 11.3 (26122809) и 11.2 (26122510). Патч рекламы скрывает нижний блок вместе с надписью «Реклама» и фиксирует переключатель «Показывать нижний баннер» в положении «выкл.».",
+  "download_url": "https://github.com/sq-sw/morphe-patches/releases/download/v1.2.3/patches-1.2.3.mpp",
   "signature_download_url": "",
-  "version": "1.2.2"
+  "version": "1.2.3"
 }

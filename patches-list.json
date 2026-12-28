@@ -1,9 +1,9 @@
 {
-    "version": "1.2.2",
+    "version": "1.2.3",
     "patches": [
         {
             "name": "Anixart - Hide ads",
-            "description": "Collapses the main banner, skips episode and TV interstitials and disables two promotions in fresh configs. External players may show ads.",
+            "description": "Hides the bottom ad slot and locks its switch off. Skips episode and TV ads and disables two promotions in fresh configs. External players may show ads.",
             "default": true,
             "category": null,
             "dependencies": [],
@@ -18,6 +18,13 @@
                         "39b48a596669855f30acfcc1baf4d798d21a9b19bbf2af3ea5ea10d3e50c55af"
                     ],
                     "targets": [
+                        {
+                            "version": "11.3",
+                            "versionCodes": {},
+                            "isExperimental": false,
+                            "minSdk": null,
+                            "description": null
+                        },
                         {
                             "version": "11.2",
                             "versionCodes": {},
@@ -47,6 +54,13 @@
                         "39b48a596669855f30acfcc1baf4d798d21a9b19bbf2af3ea5ea10d3e50c55af"
                     ],
                     "targets": [
+                        {
+                            "version": "11.3",
+                            "versionCodes": {},
+                            "isExperimental": false,
+                            "minSdk": null,
+                            "description": null
+                        },
                         {
                             "version": "11.2",
                             "versionCodes": {},
