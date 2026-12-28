@@ -4,8 +4,10 @@ import com.android.tools.smali.dexlib2.iface.instruction.*;
 import com.android.tools.smali.dexlib2.iface.reference.MethodReference;
 import com.reandroid.apk.ApkModule;
 import com.reandroid.arsc.chunk.xml.ResXmlElement;
+import com.reandroid.arsc.chunk.xml.ResXmlDocument;
 import java.io.File;
 import java.util.*;
+import java.util.zip.ZipFile;
 import static com.android.tools.smali.dexlib2.Opcode.*;
 
 class VerifyApps {
@@ -63,6 +65,7 @@ class VerifyApps {
                 m.getVersionCode() == (latest ? 26122809 : 26122510), id);
             manifest(apk);
         }
+        verifyAdLayouts(file, latest ? 0x7f0a04fe : 0x7f0a04f6);
         var required = new HashMap<String, String>();
         String sdk = "Lio/appmetrica/analytics/";
         String entry = sdk + "screenshot/internal/ScreenshotClientModuleEntryPoint";
@@ -129,14 +132,8 @@ class VerifyApps {
                         case "trail" -> refs.stream().noneMatch(s -> s.contains("ScreenTrail;")) &&
                             refs.stream().anyMatch(s -> s.contains("AppMetricaPush;->activate"));
                         case "container" -> {
-                            int last = code.size() - 1;
                             int params = method.getImplementation().getRegisterCount() - method.getParameterTypes().size() - 1;
-                            yield code.get(last).getOpcode() == RETURN_VOID &&
-                                refs.get(last - 1).equals("Landroid/view/View;->setVisibility(I)V") &&
-                                code.get(last - 1) instanceof FiveRegisterInstruction call &&
-                                call.getRegisterC() == params + 8 &&
-                                code.get(last - 2) instanceof OneRegisterInstruction value &&
-                                call.getRegisterD() == value.getRegisterA() && literal(code.get(last - 2), 8);
+                            yield detachedBanner(code, refs, params + 8);
                         }
                         case "preference" -> lockedBannerSetting(code, refs);
                         default -> false;
@@ -148,6 +145,48 @@ class VerifyApps {
         check(push == 54 && api > 0 && configs == 3, "Analytics " + push + "/" + api + "/" + configs);
         check(events == 6 && banners == 3, "Anixart events/banners " + events + "/" + banners);
         System.out.println("Verified manifest and DEX in " + file.getName());
+    }
+
+    static void verifyAdLayouts(File file, int containerId) throws Exception {
+        try (ZipFile zip = new ZipFile(file)) {
+            for (String name : List.of("v9", "58", "bH")) {
+                var doc = new ResXmlDocument();
+                try (var stream = zip.getInputStream(zip.getEntry("res/" + name + ".xml"))) {
+                    doc.readBytes(stream);
+                }
+                var views = doc.getDocumentElement().recursiveElements();
+                int found = 0;
+                while (views.hasNext()) {
+                    var view = (ResXmlElement) views.next();
+                    var id = view.searchAttributeByResourceId(0x010100d0);
+                    if (id == null || id.getData() != 0x7f0a0051) continue;
+                    var slot = view.getParentElement();
+                    check(slot.searchAttributeByResourceId(0x010100d0).getData() == containerId, name + " ad slot");
+                    check(view.searchAttributeByResourceId(0x0101014f) == null, name + " ad label");
+                    check(slot.searchAttributeByResourceId(0x010100dc).getData() == 2, name + " slot visibility");
+                    check(slot.searchAttributeByResourceId(0x010100f5).getData() == 1, name + " zero slot height");
+                    found++;
+                }
+                check(found == 1, name + " ad views");
+            }
+        }
+    }
+
+    static boolean detachedBanner(List<Instruction> code, List<String> refs, int slot) {
+        int visibility = refs.indexOf("Landroid/view/View;->setVisibility(I)V");
+        if (visibility <= 0 || !literal(code.get(visibility - 1), 8) ||
+            !(code.get(visibility) instanceof FiveRegisterInstruction hide) || hide.getRegisterC() != slot ||
+            !refs.get(visibility + 1).equals("Landroid/view/View;->getParent()Landroid/view/ViewParent;") ||
+            !(code.get(visibility + 1) instanceof FiveRegisterInstruction getParent) || getParent.getRegisterC() != slot ||
+            code.get(visibility + 2).getOpcode() != MOVE_RESULT_OBJECT ||
+            !(code.get(visibility + 2) instanceof OneRegisterInstruction parent) ||
+            !(code.get(visibility + 3) instanceof OffsetInstruction skip) || code.get(visibility + 3).getOpcode() != IF_EQZ ||
+            !refs.get(visibility + 4).equals("Landroid/view/ViewGroup;") ||
+            !refs.get(visibility + 5).equals("Landroid/view/ViewGroup;->removeView(Landroid/view/View;)V") ||
+            !(code.get(visibility + 5) instanceof FiveRegisterInstruction remove)) return false;
+        return remove.getRegisterC() == parent.getRegisterA() && remove.getRegisterD() == slot &&
+            skip.getCodeOffset() == code.subList(visibility + 3, visibility + 6).stream()
+                .mapToInt(Instruction::getCodeUnits).sum() && code.get(code.size() - 1).getOpcode() == RETURN_VOID;
     }
 
     static boolean lockedBannerSetting(List<Instruction> code, List<String> refs) {

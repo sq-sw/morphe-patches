@@ -1,13 +1,16 @@
 package app.apps
 
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
+import app.morphe.patcher.extensions.InstructionExtensions.addInstructionsWithLabels
 import app.morphe.patcher.extensions.InstructionExtensions.replaceInstruction
 import app.morphe.patcher.patch.*
+import app.morphe.patcher.util.smali.ExternalLabel
 import app.shared.*
 import com.android.tools.smali.dexlib2.Opcode
 import com.android.tools.smali.dexlib2.AccessFlags
 import com.android.tools.smali.dexlib2.iface.instruction.FiveRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
+import org.w3c.dom.Element
 
 private const val ani = "Lcom/swiftsoft/anixartd/"
 private val anixart = AppBuild("com.swiftsoft.anixartd", "Anixart", mapOf("11.3" to 26122809, "11.2" to 26122510),
@@ -109,12 +112,33 @@ private fun hideBottomAdContainer() {
     val code = constructor.implementation!!.instructions
     if (containerParam != 8 || code.last().opcode != Opcode.RETURN_VOID)
         throw PatchException("Unexpected main activity binding constructor")
-    // Keep the bound views but hide the whole slot so the label and 50dp placeholder are not drawn.
+    // Keep references for the app's callbacks, but detach the slot from the bottom navigation.
     // The root parameter is dead after the last field assignment.
-    constructor.addInstructions(code.lastIndex, """
+    constructor.addInstructionsWithLabels(code.lastIndex, """
         const/16 p1, 0x8
         invoke-virtual {p$containerParam, p1}, Landroid/view/View;->setVisibility(I)V
-    """.trimIndent())
+        invoke-virtual {p$containerParam}, Landroid/view/View;->getParent()Landroid/view/ViewParent;
+        move-result-object p1
+        if-eqz p1, :done
+        check-cast p1, Landroid/view/ViewGroup;
+        invoke-virtual {p1, p$containerParam}, Landroid/view/ViewGroup;->removeView(Landroid/view/View;)V
+    """.trimIndent(), ExternalLabel("done", code.last()))
+
+    // activity_main has separate layouts for phones and for two wide-screen configurations.
+    for (name in listOf("v9", "58", "bH")) {
+        document("res/$name.xml").use { layout ->
+            val banners = layout.getElementsByTagName("com.yandex.mobile.ads.banner.BannerAdView")
+            val slot = (banners.item(0)?.parentNode as? Element)
+                ?.takeIf { banners.length == 1 && it.getAttribute("android:id") == "@id/mAdViewLayout" }
+                ?: throw PatchException("Missing lower banner slot in activity_main ($name)")
+            val label = slot.childrenNamed("TextView").singleOrNull {
+                it.getAttribute("android:text") == "@string/label_ad"
+            } ?: throw PatchException("Missing lower banner label in activity_main ($name)")
+            label.removeAttribute("android:text")
+            slot.setAttribute("android:visibility", "gone")
+            slot.setAttribute("android:layout_height", "0dp")
+        }
+    }
 }
 
 private fun lockBannerPreference() {
