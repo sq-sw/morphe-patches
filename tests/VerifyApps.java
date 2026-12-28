@@ -80,6 +80,8 @@ class VerifyApps {
         required.put(prefix + "repository/ArticleRepository;->" + (latest ? "l1ll1Il1" : "IIl11lIlI"), "article");
         required.put(prefix + "App;->onCreate", "trail");
         required.put(prefix + "databinding/ActivityMainBinding;-><init>", "container");
+        required.put(prefix + "utils/ui/DisplayCompat;->" + (latest ? "IIIIllIII1" : "I11ll1IlIl"), "restore");
+        required.put(prefix + "utils/ui/ViewportSizeCalculator;->" + (latest ? "I11I1I1Il1" : "lII1l1llI1"), "restore");
         required.put(prefix + "ui/fragment/main/preference/AdPreferenceFragment;->" +
             (latest ? "III1ll11ll" : "II1III1lI"), "preference");
         String bannerGate = latest ? "I11l11lll1" : "I11Il1lI11";
@@ -131,6 +133,8 @@ class VerifyApps {
                         case "article" -> refs.get(7).contains("ObservableEmpty;->") && refs.stream().noneMatch(s -> s.contains("ArticleApi;->hits"));
                         case "trail" -> refs.stream().noneMatch(s -> s.contains("ScreenTrail;")) &&
                             refs.stream().anyMatch(s -> s.contains("AppMetricaPush;->activate"));
+                        case "restore" -> code.get(0).getOpcode() == RETURN_VOID &&
+                            refs.contains("Landroid/view/ViewGroup;->addView(Landroid/view/View;)V");
                         case "container" -> {
                             int params = method.getImplementation().getRegisterCount() - method.getParameterTypes().size() - 1;
                             yield detachedBanner(code, refs, params + 8);

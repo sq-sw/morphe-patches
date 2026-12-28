@@ -19,6 +19,7 @@ private val anixart = AppBuild("com.swiftsoft.anixartd", "Anixart", mapOf("11.3"
 val anixartAds = anixart.feature("Anixart - Hide ads",
     "Hides the bottom ad slot and locks its switch off. Skips episode and TV ads and disables two promotions in fresh configs. External players may show ads.") {
     hideBottomAdContainer()
+    preventBottomAdRestore()
     lockBannerPreference()
     val bannerGate = when (packageMetadata.versionName) {
         "11.2" -> "I11Il1lI11"
@@ -138,6 +139,19 @@ private fun hideBottomAdContainer() {
             slot.setAttribute("android:visibility", "gone")
             slot.setAttribute("android:layout_height", "0dp")
         }
+    }
+}
+
+private fun preventBottomAdRestore() {
+    // Both paths rebuild the ad slot after inflation. ViewportSizeCalculator creates it without an ID.
+    for (owner in listOf("DisplayCompat", "ViewportSizeCalculator")) {
+        val restore = mutableClassDefBy(ani + "utils/ui/$owner;").methods.singleOrNull { method ->
+            method.returnType == "V" && method.parameterTypes.singleOrNull()?.toString() == "Landroid/app/Activity;" &&
+                method.implementation?.instructions?.any {
+                    it.methodReferenceOrNull()?.toString() == "Landroid/view/ViewGroup;->addView(Landroid/view/View;)V"
+                } == true
+        } ?: throw PatchException("Missing Anixart bottom ad restoration in $owner")
+        restore.addInstructions(0, "return-void")
     }
 }
 
