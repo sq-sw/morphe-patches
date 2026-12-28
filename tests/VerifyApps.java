@@ -53,11 +53,14 @@ class VerifyApps {
     }
 
     static void verify(File file) throws Exception {
+        boolean latest;
         try (var apk = ApkModule.loadApkFile(file)) {
             var m = apk.getAndroidManifest();
             var id = m.getPackageName();
             check("com.swiftsoft.anixartd".equals(id), id);
-            check(m.getVersionCode() == 26122510, id);
+            latest = "11.3".equals(m.getVersionName());
+            check((latest || "11.2".equals(m.getVersionName())) &&
+                m.getVersionCode() == (latest ? 26122809 : 26122510), id);
             manifest(apk);
         }
         var required = new HashMap<String, String>();
@@ -66,13 +69,17 @@ class VerifyApps {
         required.put(entry + ";->onActivated", "void");
         required.put(entry + "$configUpdateListener$1;->onServiceConfigUpdated", "void");
         String prefix = "Lcom/swiftsoft/anixartd/";
-        for (String name : List.of("IlIIIll1I1", "IlllIIIl", "l1Il1l1ll"))
+        for (String name : latest ? List.of("l1IIII11l1", "lIllIIIIII", "ll1IllIIIl") : List.of("IlIIIll1I1", "IlllIIIl", "l1Il1l1ll"))
             required.put(prefix + "ui/fragment/main/episodes/EpisodesFragment;->" + name, "void");
-        required.put(prefix + "ui/activity/ad/TvAdLoader;->II111111lI", "void");
+        required.put(prefix + "ui/activity/ad/TvAdLoader;->" + (latest ? "III1l1111l" : "II111111lI"), "void");
         required.put(prefix + "network/response/config/TogglesResponse;->getSponsorshipPromotion", "zero");
         required.put(prefix + "network/response/config/TogglesResponse;->getKodikIframeAd", "zero");
-        required.put(prefix + "repository/ArticleRepository;->IIl11lIlI", "article");
+        required.put(prefix + "repository/ArticleRepository;->" + (latest ? "l1ll1Il1" : "IIl11lIlI"), "article");
         required.put(prefix + "App;->onCreate", "trail");
+        required.put(prefix + "databinding/ActivityMainBinding;-><init>", "container");
+        required.put(prefix + "ui/fragment/main/preference/AdPreferenceFragment;->" +
+            (latest ? "III1ll11ll" : "II1III1lI"), "preference");
+        String bannerGate = latest ? "I11l11lll1" : "I11Il1lI11";
         int push = 0, events = 0, banners = 0, configs = 0, api = 0;
         var dex = DexFileFactory.loadDexContainer(file, Opcodes.getDefault());
         for (String name : dex.getDexEntryNames()) {
@@ -104,7 +111,7 @@ class VerifyApps {
                             configs++;
                         }
                         if (type.equals(prefix + "ui/activity/MainActivity;") &&
-                            ref(prev).endsWith("MainPresenter;->I11Il1lI11()Z")) {
+                            ref(prev).endsWith("MainPresenter;->" + bannerGate + "()Z")) {
                             check(literal(ins, 1), key);
                             banners++;
                         }
@@ -121,6 +128,17 @@ class VerifyApps {
                         case "article" -> refs.get(7).contains("ObservableEmpty;->") && refs.stream().noneMatch(s -> s.contains("ArticleApi;->hits"));
                         case "trail" -> refs.stream().noneMatch(s -> s.contains("ScreenTrail;")) &&
                             refs.stream().anyMatch(s -> s.contains("AppMetricaPush;->activate"));
+                        case "container" -> {
+                            int last = code.size() - 1;
+                            int params = method.getImplementation().getRegisterCount() - method.getParameterTypes().size() - 1;
+                            yield code.get(last).getOpcode() == RETURN_VOID &&
+                                refs.get(last - 1).equals("Landroid/view/View;->setVisibility(I)V") &&
+                                code.get(last - 1) instanceof FiveRegisterInstruction call &&
+                                call.getRegisterC() == params + 8 &&
+                                code.get(last - 2) instanceof OneRegisterInstruction value &&
+                                call.getRegisterD() == value.getRegisterA() && literal(code.get(last - 2), 8);
+                        }
+                        case "preference" -> lockedBannerSetting(code, refs);
                         default -> false;
                     }, key);
                 }
@@ -130,6 +148,28 @@ class VerifyApps {
         check(push == 54 && api > 0 && configs == 3, "Analytics " + push + "/" + api + "/" + configs);
         check(events == 6 && banners == 3, "Anixart events/banners " + events + "/" + banners);
         System.out.println("Verified manifest and DEX in " + file.getName());
+    }
+
+    static boolean lockedBannerSetting(List<Instruction> code, List<String> refs) {
+        int key = refs.indexOf("ad_banner"), end = refs.indexOf("ad_web_player");
+        if (key < 0 || end <= key || !(code.get(key + 2) instanceof OneRegisterInstruction banner)) return false;
+        int checkState = -1;
+        for (int i = key + 3; i < end; i++) {
+            if (refs.get(i).startsWith("Landroidx/preference/TwoStatePreference;->") &&
+                code.get(i) instanceof FiveRegisterInstruction call && call.getRegisterC() == banner.getRegisterA())
+                checkState = i;
+        }
+        if (checkState < 0 || !refs.get(checkState + 1).startsWith("Landroidx/preference/Preference;->") ||
+            !(code.get(checkState + 1) instanceof FiveRegisterInstruction disabled)) return false;
+        var checked = (FiveRegisterInstruction) code.get(checkState);
+        if (disabled.getRegisterC() != checked.getRegisterC() || disabled.getRegisterD() != checked.getRegisterD())
+            return false;
+        for (int i = checkState - 1; i > key; i--) {
+            if (code.get(i) instanceof OneRegisterInstruction source && source.getRegisterA() == disabled.getRegisterD())
+                return literal(code.get(i), 0) && refs.subList(checkState + 2, end)
+                    .contains("Нижний баннер отключён патчем Morphe.");
+        }
+        return false;
     }
 
     public static void main(String[] args) throws Exception {

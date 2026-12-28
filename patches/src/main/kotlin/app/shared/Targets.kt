@@ -6,8 +6,7 @@ import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod
 internal class AppBuild(
     val id: String,
     title: String,
-    val version: String,
-    val code: Int,
+    private val builds: Map<String, Int>,
     signature: String,
     format: ApkFileType,
     color: Int,
@@ -18,13 +17,15 @@ internal class AppBuild(
         apkFileType = format,
         appIconColor = color,
         signatures = setOf(signature),
-        targets = listOf(AppTarget(version = version)),
+        targets = builds.keys.map { AppTarget(version = it) },
     )
     private val guard = patch {
         execute {
             val meta = packageMetadata
-            if (meta.packageName != id || meta.versionName != version || meta.versionCode.toIntOrNull() != code)
-                throw PatchException("Expected $title $version ($code), got ${meta.packageName} ${meta.versionName} (${meta.versionCode})")
+            val code = builds[meta.versionName]
+            if (meta.packageName != id || code == null || meta.versionCode.toIntOrNull() != code)
+                throw PatchException("Expected $title ${builds.entries.joinToString { "${it.key} (${it.value})" }}, " +
+                    "got ${meta.packageName} ${meta.versionName} (${meta.versionCode})")
         }
     }
 

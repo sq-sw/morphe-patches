@@ -12,7 +12,7 @@ Music Cleanup скрывает рекламные блоки и ограничи
 ## Установка
 
 1. Установите [Morphe Manager](https://github.com/MorpheApp/morphe-manager/releases/latest) с Morphe Patcher 2.3.0 или новее. На телефоне нажмите **[Добавить источник](https://morphe.software/add-source?github=sq-sw/morphe-patches)** и подтвердите добавление. Через этот источник Manager сможет получать обновления.
-2. Выберите приложение. Для Музыки нажмите **Загрузить оригинальный APK**. Для Anixart подготовьте оригинальный APK 11.2.
+2. Выберите приложение. Для Музыки нажмите **Загрузить оригинальный APK**. Для Anixart подготовьте оригинальный APK 11.3 или 11.2.
 3. Откройте в Manager целый APKM или APKS, для Anixart выберите локальный APK. Извлекать `base.apk` и устанавливать оригинал не нужно.
 4. Выберите патчи. В Anixart включены оба патча, в Музыке — 18 из 19. Чтобы увидеть окно о cookie в Музыке и ответить самостоятельно, отключите **Hide cookie consent screen**. Для предзагрузки меню Плюса включите **Expert mode → Prefetch Plus menu resources**.
 5. Соберите и установите приложение. Для обновления поверх предыдущей модификации нужен тот же ключ подписи. Если потребуется удаление, сначала сохраните локальные данные.
@@ -35,6 +35,7 @@ https://raw.githubusercontent.com/sq-sw/morphe-patches/main/patches-bundle.json
 | Приложение | Версия | Код версии | Файл | Патчи |
 | --- | --- | --- | --- | --- |
 | Anixart | 11.2 | 26122510 | APK `anixart_v11-2.apk` | 2 |
+| Anixart | 11.3 | 26122809 | APK `anixart_v11-3.apk` | 2 |
 | [Яндекс Музыка](https://www.apkmirror.com/apk/direct-cursus-computer-systems-trading-llc/yandex-music/yandex-music-books-podcasts-2026-12-2-177gpr-release/) | #177gpr и #172gpr | ниже | APKM и APKS | 19 |
 
 Проверены применение патчей и содержимое выходных APK в двух режимах Morphe. На телефоне вход, синхронизация, уведомления и воспроизведение не проверялись. Внешние плееры Anixart могут показывать собственную рекламу.

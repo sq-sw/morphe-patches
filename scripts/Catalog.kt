@@ -44,16 +44,17 @@ fun main() {
     }
     check(guards.distinct().size == groups.size)
     val targetVersions = mapOf(
-        "ru.yandex.music" to null,
-        "com.swiftsoft.anixartd" to "11.2",
+        "ru.yandex.music" to listOf(null),
+        "com.swiftsoft.anixartd" to listOf("11.3", "11.2"),
     )
     for (patch in patches) {
         val app = patch.compatibility.orEmpty().single()
-        val target = app.targets.orEmpty().single()
+        val targets = app.targets.orEmpty()
         val apk = app.packageName == "com.swiftsoft.anixartd"
         check(app.apkFileType == (if (apk) ApkFileType.APK else ApkFileType.APKM) &&
             app.signatures?.singleOrNull()?.matches(Regex("[a-fA-F0-9]{64}")) == true &&
-            target.version == targetVersions.getValue(checkNotNull(app.packageName)) && target.versionCodes.isNullOrEmpty()) {
+            targets.map { it.version } == targetVersions.getValue(checkNotNull(app.packageName)) &&
+            targets.all { it.versionCodes.isNullOrEmpty() }) {
             "Unexpected download target in ${patch.name}"
         }
     }

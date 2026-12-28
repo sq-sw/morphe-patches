@@ -5,36 +5,44 @@ import app.morphe.patcher.extensions.InstructionExtensions.replaceInstruction
 import app.morphe.patcher.patch.*
 import app.shared.*
 import com.android.tools.smali.dexlib2.Opcode
+import com.android.tools.smali.dexlib2.AccessFlags
+import com.android.tools.smali.dexlib2.iface.instruction.FiveRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
 
 private const val ani = "Lcom/swiftsoft/anixartd/"
-private val anixart = AppBuild("com.swiftsoft.anixartd", "Anixart", "11.2", 26122510,
+private val anixart = AppBuild("com.swiftsoft.anixartd", "Anixart", mapOf("11.3" to 26122809, "11.2" to 26122510),
     "39b48a596669855f30acfcc1baf4d798d21a9b19bbf2af3ea5ea10d3e50c55af", ApkFileType.APK, 0x00AEB0)
 
 val anixartAds = anixart.feature("Anixart - Hide ads",
-    "Collapses the main banner, skips episode and TV interstitials and disables two promotions in fresh configs. External players may show ads.") {
+    "Hides the bottom ad slot and locks its switch off. Skips episode and TV ads and disables two promotions in fresh configs. External players may show ads.") {
+    hideBottomAdContainer()
+    lockBannerPreference()
+    val bannerGate = when (packageMetadata.versionName) {
+        "11.2" -> "I11Il1lI11"
+        "11.3" -> "I11l11lll1"
+        else -> throw PatchException("Unknown Anixart build")
+    }
     // Limit this decision to the three banner branches. Keep the presenter and account state intact.
     val touched = mutableListOf<String>()
     for (method in mutableClassDefBy(ani + "ui/activity/MainActivity;").methods) {
         val code = method.implementation?.instructions ?: continue
         for (i in code.indices.reversed()) {
-            if (code[i].methodReferenceOrNull()?.toString() != ani + "presentation/main/MainPresenter;->I11Il1lI11()Z") continue
+            if (code[i].methodReferenceOrNull()?.toString() != ani + "presentation/main/MainPresenter;->$bannerGate()Z") continue
             if (code[i + 1].opcode != Opcode.MOVE_RESULT) throw PatchException("Unexpected banner condition")
             val reg = (code[i + 1] as OneRegisterInstruction).registerA
             method.replaceInstruction(i + 1, "const/16 v$reg, 1")
             touched += method.name
         }
     }
-    if (touched.size != 3 || touched.toSet() != setOf("onCreate", "II1lIIIl11", "lIIIl1Il"))
+    if (touched.size != 3 || touched.distinct().size != 3 || "onCreate" !in touched)
         throw PatchException("Unexpected Anixart banner sites: $touched")
 
-    for (name in listOf("IlIIIll1I1", "IlllIIIl", "l1Il1l1ll")) {
-        val method = requireMethod(ani + "ui/fragment/main/episodes/EpisodesFragment;", name, "V")
-        if (method.implementation!!.instructions.none { it.methodReferenceOrNull()?.definingClass?.startsWith("Lcom/yandex/mobile/ads/") == true })
-            throw PatchException("Missing episode ad call in $name")
-        method.addInstructions(0, "return-void")
-    }
-    requireMethod(ani + "ui/activity/ad/TvAdLoader;", "II111111lI", "V").addInstructions(0, "return-void")
+    val interstitial = "Lcom/yandex/mobile/ads/interstitial/"
+    val episodes = ani + "ui/fragment/main/episodes/EpisodesFragment;"
+    skipAdsMethod(episodes, interstitial + "InterstitialAd;", "show")
+    skipAdsMethod(episodes, interstitial + "InterstitialAdLoader;", "loadAd")
+    skipAdsMethod(episodes, interstitial + "InterstitialAdLoader;", "<init>")
+    skipAdsMethod(ani + "ui/activity/ad/TvAdLoader;", "Lcom/yandex/mobile/ads/nativeads/SliderAdLoader;", "loadAd")
     for (name in listOf("getKodikIframeAd", "getSponsorshipPromotion")) {
         val getter = requireMethod(ani + "network/response/config/TogglesResponse;", name, "Z")
         if (getter.implementation!!.instructions.first().opcode != Opcode.IGET_BOOLEAN)
@@ -74,6 +82,71 @@ val anixartAnalytics = anixart.feature("Anixart - Limit analytics",
         throw PatchException("Unexpected article hit pipeline")
     val reg = (code[7] as OneRegisterInstruction).registerA
     val empty = "Lio/reactivex/internal/operators/observable/ObservableEmpty;"
-    hit.replaceInstruction(7, "sget-object v$reg, $empty->lI1II1Ill1:$empty")
+    val singleton = mutableClassDefBy(empty).fields.singleOrNull { it.type == empty && AccessFlags.STATIC.isSet(it.accessFlags) }
+        ?: throw PatchException("Missing RxJava empty observable")
+    hit.replaceInstruction(7, "sget-object v$reg, $singleton")
     for (i in 6 downTo 0) hit.replaceInstruction(i, "nop")
+}
+
+private fun skipAdsMethod(owner: String, adClass: String, adMethod: String) {
+    val method = mutableClassDefBy(owner).methods.singleOrNull {
+        it.returnType == "V" && it.parameterTypes.isEmpty() && it.implementation?.instructions?.any { instruction ->
+            instruction.methodReferenceOrNull()?.let { call -> call.definingClass == adClass && call.name == adMethod } == true
+        } == true
+    } ?: throw PatchException("Missing Anixart ad call: $owner -> $adClass$adMethod")
+    method.addInstructions(0, "return-void")
+}
+
+private fun hideBottomAdContainer() {
+    val binding = ani + "databinding/ActivityMainBinding;"
+    val relativeLayout = "Landroid/widget/RelativeLayout;"
+    val constructor = mutableClassDefBy(binding).methods.singleOrNull {
+        it.name == "<init>" && it.parameterTypes.map(CharSequence::toString).windowed(2)
+            .count { pair -> pair == listOf("Lcom/yandex/mobile/ads/banner/BannerAdView;", relativeLayout) } == 1
+    } ?: throw PatchException("Missing bottom ad container in main activity binding")
+    val params = constructor.parameterTypes.map(CharSequence::toString)
+    val containerParam = params.indexOf("Lcom/yandex/mobile/ads/banner/BannerAdView;") + 2
+    val code = constructor.implementation!!.instructions
+    if (containerParam != 8 || code.last().opcode != Opcode.RETURN_VOID)
+        throw PatchException("Unexpected main activity binding constructor")
+    // Keep the bound views but hide the whole slot so the label and 50dp placeholder are not drawn.
+    // The root parameter is dead after the last field assignment.
+    constructor.addInstructions(code.lastIndex, """
+        const/16 p1, 0x8
+        invoke-virtual {p$containerParam, p1}, Landroid/view/View;->setVisibility(I)V
+    """.trimIndent())
+}
+
+private fun lockBannerPreference() {
+    val fragment = mutableClassDefBy(ani + "ui/fragment/main/preference/AdPreferenceFragment;")
+    val init = fragment.methods.singleOrNull {
+        it.implementation?.instructions?.any { instruction -> instruction.stringReferenceOrNull() == "ad_banner" } == true
+    } ?: throw PatchException("Missing bottom banner preference")
+    val code = init.implementation!!.instructions
+    val key = code.indexOfFirst { it.stringReferenceOrNull() == "ad_banner" }
+    val result = code.getOrNull(key + 2) as? OneRegisterInstruction
+    if (result?.opcode != Opcode.MOVE_RESULT_OBJECT ||
+        code[key + 3].opcode != Opcode.CHECK_CAST)
+        throw PatchException("Unexpected bottom banner preference lookup")
+    val preference = result.registerA
+    val end = code.indexOfFirst { it.stringReferenceOrNull() == "ad_web_player" }
+    if (end <= key) throw PatchException("Missing end of bottom banner preference setup")
+    fun List<Int>.only(action: String) = singleOrNull()
+        ?: throw PatchException("Unexpected bottom banner preference $action")
+    fun sites(owner: String, type: String) = (key + 4 until end).filter { index ->
+        val call = code[index].methodReferenceOrNull() ?: return@filter false
+        val registers = code[index] as? FiveRegisterInstruction ?: return@filter false
+        call.definingClass == owner && call.parameterTypes.singleOrNull()?.toString() == type &&
+            call.returnType == "V" && registers.registerC == preference
+    }
+    val checked = sites("Landroidx/preference/TwoStatePreference;", "Z").only("check state")
+    val enabled = sites("Landroidx/preference/Preference;", "Z").only("enabled state")
+    val summary = sites("Landroidx/preference/Preference;", "Ljava/lang/CharSequence;").only("summary")
+    val off = (code[enabled] as FiveRegisterInstruction).registerD
+    val text = (code[summary] as FiveRegisterInstruction).registerD
+    if (enabled != checked + 1 || summary <= enabled || code[summary - 1].opcode != Opcode.MOVE_RESULT_OBJECT)
+        throw PatchException("Unexpected bottom banner preference state")
+    init.replaceInstruction(summary - 1, "const-string v$text, \"Нижний баннер отключён патчем Morphe.\"")
+    // The same constant false already disables the switch. Use it for the checked state too.
+    init.replaceInstruction(checked, "invoke-virtual {v$preference, v$off}, ${code[checked].methodReferenceOrNull()}")
 }
